@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kvartira 3.0</title>
+  <title>Kvartira 3.1</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,7 +47,7 @@
       -webkit-backdrop-filter: blur(18px);
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .btn-tap:active { transform: scale(0.96); }
+    .btn-tap:active { transform: scale(0.95); }
     .fade-in { animation: fadeIn 0.22s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     #toast { transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -62,7 +62,7 @@
     <span id="toast-msg">Tayyor!</span>
   </div>
 
-  <!-- TASDIQLASH MODALI (confirm o'rniga) -->
+  <!-- TASDIQLASH MODALI -->
   <div id="modal-overlay" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-5">
     <div class="card rounded-3xl p-5 w-full max-w-xs fade-in">
       <h3 id="modal-title" class="text-base font-bold text-white mb-1.5">Tasdiqlang</h3>
@@ -78,7 +78,7 @@
   <div id="loader" class="fixed inset-0 flex items-center justify-center bg-[#090d16] z-40">
     <div class="text-center">
       <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-2xl mx-auto mb-3 shadow-lg shadow-indigo-500/30 animate-bounce">🏠</div>
-      <p class="text-sm font-bold text-white">Kvartira 3.0</p>
+      <p class="text-sm font-bold text-white">Kvartira 3.1</p>
       <p class="text-xs text-slate-400 mt-1">Ma’lumotlar yuklanmoqda...</p>
     </div>
   </div>
@@ -87,7 +87,7 @@
   <div id="auth-screen" class="hidden p-5 max-w-md mx-auto pt-10 fade-in">
     <div class="text-center mb-8">
       <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-indigo-500 via-purple-500 to-emerald-500 flex items-center justify-center text-3xl mx-auto mb-4 shadow-xl shadow-indigo-500/25">🏠</div>
-      <h1 class="text-2xl font-extrabold text-white tracking-tight">Kvartira 3.0</h1>
+      <h1 class="text-2xl font-extrabold text-white tracking-tight">Kvartira 3.1</h1>
       <p class="text-slate-400 text-xs mt-1.5">Talabalar uchun aqlli navbat, reyting va boshqaruv</p>
     </div>
 
@@ -151,10 +151,11 @@
         <!-- Ovqat -->
         <div class="card-cooking rounded-3xl p-4 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-between mb-1">
               <span class="text-xs font-bold text-amber-300">🍳 Ovqat</span>
               <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-bold">+10 ball</span>
             </div>
+            <p class="text-[10px] text-amber-200/70 mb-2.5">Kunlik navbat</p>
             <div id="today-cooking-box" class="mb-2"></div>
             <p id="next-cooking-label" class="text-[11px] text-slate-400 truncate mb-3"></p>
           </div>
@@ -164,24 +165,37 @@
           </div>
         </div>
 
-        <!-- Produkta -->
+        <!-- Produkta (Haftalik 1 kishi) -->
         <div class="card-grocery rounded-3xl p-4 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-between mb-1">
               <span class="text-xs font-bold text-emerald-300">🛒 Produkta</span>
               <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold">+10 ball</span>
             </div>
+            <p class="text-[10px] text-emerald-200/70 mb-2.5">Haftalik (1 kishi)</p>
             <div id="today-grocery-box" class="mb-2"></div>
             <p id="next-grocery-label" class="text-[11px] text-slate-400 truncate mb-3"></p>
           </div>
           <div class="space-y-1.5">
             <button onclick="completeToday('grocery', this)" class="btn-tap w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-500/20">✅ Bajardim</button>
-            <button onclick="shift('grocery')" class="btn-tap w-full py-1.5 rounded-xl bg-slate-800/80 text-slate-300 font-semibold text-[11px]">Keyingisi ↓</button>
+            <button onclick="shift('grocery')" class="btn-tap w-full py-1.5 rounded-xl bg-slate-800/80 text-slate-300 font-semibold text-[11px]">Keyingi hafta ↓</button>
           </div>
         </div>
       </div>
 
-      <!-- UBORKA BO'LIMI (HAR BIR ISHDA BALL VA BAJARDIM TUGMASI BOR) -->
+      <!-- TEZKOR TARTIBNI O'ZGARTIRISH TUGMASI -->
+      <button onclick="openQueuesDirectly()" class="btn-tap w-full card rounded-2xl px-4 py-3 flex items-center justify-between border border-indigo-500/25">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-sm">🔀</span>
+          <div class="text-left">
+            <p class="text-xs font-bold text-white">Navbat ketma-ketligini o‘zgartirish</p>
+            <p class="text-[11px] text-slate-400">Ovqat, produkta va uborka — har biri alohida</p>
+          </div>
+        </div>
+        <span class="text-indigo-400 text-sm font-bold">→</span>
+      </button>
+
+      <!-- UBORKA BO'LIMI -->
       <div class="card-cleaning rounded-3xl p-4">
         <div class="flex items-center justify-between mb-3.5">
           <div>
@@ -194,13 +208,13 @@
       </div>
     </section>
 
-    <!-- ================= 2-SAHIFA: RO'YXATLAR VA TO'LIQ NAVBAT ================= -->
+    <!-- ================= 2-SAHIFA: RO'YXATLAR VA ALOHIDA NAVBATLAR ================= -->
     <section id="page-lists" class="page-view hidden space-y-4 fade-in">
       <!-- Ichki bo'limlar -->
       <div class="card p-1.5 rounded-2xl grid grid-cols-3 gap-1">
-        <button onclick="switchSubList('grocery', this)" class="sub-btn py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">🛒 Bozorlik</button>
-        <button onclick="switchSubList('cleaning', this)" class="sub-btn py-2 rounded-xl text-xs font-bold text-slate-400">🧹 Uborka</button>
-        <button onclick="switchSubList('queues', this)" class="sub-btn py-2 rounded-xl text-xs font-bold text-slate-400">📅 Navbatlar</button>
+        <button id="subbtn-grocery" onclick="switchSubList('grocery', this)" class="sub-btn py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">🛒 Bozorlik</button>
+        <button id="subbtn-cleaning" onclick="switchSubList('cleaning', this)" class="sub-btn py-2 rounded-xl text-xs font-bold text-slate-400">🧹 Uborka</button>
+        <button id="subbtn-queues" onclick="switchSubList('queues', this)" class="sub-btn py-2 rounded-xl text-xs font-bold text-slate-400">🔀 Navbatlar</button>
       </div>
 
       <!-- Bozorlik ro'yxati -->
@@ -219,10 +233,10 @@
         <div id="grocery-list" class="space-y-2"></div>
       </div>
 
-      <!-- Uborka ishlari ro'yxati -->
+      <!-- Uborka ishlari ro'yxati (⬆️ ⬇️ bilan) -->
       <div id="sub-cleaning" class="sub-view hidden card rounded-3xl p-4">
         <h2 class="font-bold text-sm text-violet-400 mb-1">🧹 Uborka ishlari ro‘yxati</h2>
-        <p class="text-[11px] text-slate-400 mb-3.5">Tartib bo‘yicha pastga qarab a’zolarga taqsimlanadi (1 → 2 → 3).</p>
+        <p class="text-[11px] text-slate-400 mb-3.5">⬆️ va ⬇️ tugmalari orqali ishlar tartibini oson o‘zgartiring.</p>
         <div class="flex gap-2 mb-3.5">
           <input id="new-cleaning" type="text" placeholder="Masalan: Gaz plita tozalash" onkeydown="if(event.key==='Enter') addCleaning()" class="flex-1 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
           <button id="btn-add-cleaning" onclick="addCleaning()" class="btn-tap bg-violet-600 hover:bg-violet-500 px-4 rounded-2xl font-extrabold text-lg text-white">+</button>
@@ -230,15 +244,46 @@
         <div id="cleaning-tasks-list" class="space-y-2"></div>
       </div>
 
-      <!-- To'liq navbat ketma-ketligi -->
-      <div id="sub-queues" class="sub-view hidden space-y-3.5">
-        <div class="card rounded-3xl p-4">
-          <h3 class="font-bold text-sm text-amber-400 mb-2.5">🍳 Ovqat pishirish ketma-ketligi</h3>
+      <!-- HAR BIR VAZIFA UCHUN ALOHIDA NAVBAT KETMA-KETLIGI -->
+      <div id="sub-queues" class="sub-view hidden space-y-4">
+        <div class="bg-indigo-500/10 border border-indigo-500/25 rounded-2xl p-3 text-[11px] text-indigo-200 leading-relaxed">
+          💡 <b>Alohida boshqaruv:</b> Har bir bo‘limdagi <b>▲</b> va <b>▼</b> tugmalari faqat o‘sha vazifaning ketma-ketligini o‘zgartiradi — boshqa navbatlarga umuman ta’sir qilmaydi.
+        </div>
+
+        <!-- 1. Ovqat navbati -->
+        <div class="card rounded-3xl p-4 border border-amber-500/20">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="font-bold text-sm text-amber-400">🍳 Ovqat pishirish navbati</h3>
+              <p class="text-[11px] text-slate-400">Kunlik ketma-ketlik</p>
+            </div>
+            <span class="text-[10px] bg-amber-500/15 text-amber-300 px-2.5 py-1 rounded-full font-bold">Alohida</span>
+          </div>
           <div id="full-cooking-queue" class="space-y-2"></div>
         </div>
-        <div class="card rounded-3xl p-4">
-          <h3 class="font-bold text-sm text-emerald-400 mb-2.5">🛒 Produkta olish ketma-ketligi</h3>
+
+        <!-- 2. Produkta navbati (Haftalik 1 kishi) -->
+        <div class="card rounded-3xl p-4 border border-emerald-500/20">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="font-bold text-sm text-emerald-400">🛒 Produkta qilish navbati</h3>
+              <p class="text-[11px] text-slate-400">Har haftada 1 kishi (1-hafta → 2-hafta → ...)</p>
+            </div>
+            <span class="text-[10px] bg-emerald-500/15 text-emerald-300 px-2.5 py-1 rounded-full font-bold">Haftalik</span>
+          </div>
           <div id="full-grocery-queue" class="space-y-2"></div>
+        </div>
+
+        <!-- 3. Uborka a'zolar navbati -->
+        <div class="card rounded-3xl p-4 border border-violet-500/20">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="font-bold text-sm text-violet-400">🧹 Uborka a’zolar tartibi</h3>
+              <p class="text-[11px] text-slate-400">Uborka ishlari shu tartibda taqsimlanadi</p>
+            </div>
+            <span class="text-[10px] bg-violet-500/15 text-violet-300 px-2.5 py-1 rounded-full font-bold">Alohida</span>
+          </div>
+          <div id="full-cleaning-queue" class="space-y-2"></div>
         </div>
       </div>
     </section>
@@ -272,7 +317,6 @@
 
     <!-- ================= 4-SAHIFA: REYTING ================= -->
     <section id="page-rating" class="page-view hidden space-y-4 fade-in">
-      <!-- Top 3 Podium -->
       <div class="card rounded-3xl p-4">
         <div class="text-center mb-4">
           <h2 class="font-extrabold text-base text-amber-400">🏆 Kvartira Reytingi</h2>
@@ -282,7 +326,6 @@
         <div id="leaderboard-list" class="space-y-2"></div>
       </div>
 
-      <!-- Oxirgi bajarilgan ishlar -->
       <div class="card rounded-3xl p-4">
         <h2 class="font-bold text-sm text-indigo-400 mb-3">🕒 Bajarilgan ishlar tarixi</h2>
         <div id="recent-logs-list" class="space-y-2 text-xs"></div>
@@ -291,7 +334,6 @@
 
     <!-- ================= 5-SAHIFA: BOSHQA ================= -->
     <section id="page-more" class="page-view hidden space-y-4 fade-in">
-      <!-- Anonim shikoyat -->
       <div class="card rounded-3xl p-4">
         <h2 class="font-bold text-sm text-rose-400 mb-1">🕵️‍♂️ Anonim shikoyat / taklif</h2>
         <p class="text-[11px] text-slate-400 mb-3">Xabar shu kvartira kodiga ulangan barchaga ismingiz ko‘rinmasdan yuboriladi.</p>
@@ -299,7 +341,6 @@
         <button id="btn-complaint" onclick="sendComplaint()" class="btn-tap w-full bg-gradient-to-r from-rose-600 to-pink-600 py-2.5 rounded-2xl text-sm font-bold text-white shadow-lg shadow-rose-600/20">Anonim yuborish</button>
       </div>
 
-      <!-- Parolli Admin Panel -->
       <div class="card rounded-3xl p-4 border border-indigo-500/30">
         <h2 class="font-bold text-sm text-indigo-400 mb-2">🛡 Admin Panel</h2>
         <div id="admin-lock-box">
@@ -329,34 +370,32 @@
         </div>
       </div>
 
-      <!-- Kvartiradan chiqish -->
       <div class="card rounded-3xl p-4">
         <h2 class="font-bold text-sm text-amber-400 mb-1">🔄 Kvartirani almashtirish</h2>
         <p class="text-[11px] text-slate-400 mb-3">Boshqa kvartira kodiga o‘tish yoki yangi kvartira yaratish uchun chiqing.</p>
         <button onclick="confirmLeaveRoom()" class="btn-tap w-full bg-slate-900/80 border border-rose-500/40 text-rose-300 py-2.5 rounded-2xl text-xs font-bold">🚪 Kvartiradan chiqish</button>
       </div>
 
-      <!-- Boyitilgan Bot haqida -->
       <div class="card rounded-3xl p-5 border border-indigo-500/20">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-emerald-500 flex items-center justify-center text-xl shadow-lg">🏠</div>
             <div>
-              <h2 class="font-extrabold text-white text-base">Kvartira Bot 3.0</h2>
+              <h2 class="font-extrabold text-white text-base">Kvartira Bot 3.1</h2>
               <p class="text-[11px] text-indigo-300 font-medium">Talabalar uchun aqlli yordamchi</p>
             </div>
           </div>
-          <span class="text-[11px] bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-full font-mono font-bold">v3.0</span>
+          <span class="text-[11px] bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-full font-mono font-bold">v3.1</span>
         </div>
 
         <p class="text-xs text-slate-300 leading-relaxed mb-4">
-          Birga yashaydigan talabalar va do‘stlar o‘rtasida adolatli navbat, tozalik, bozorlik va o‘zaro hurmatni oson boshqarish uchun yaratilgan zamonaviy Telegram Mini App.
+          Birga yashaydigan talabalar va do‘stlar o‘rtasida adolatli navbat, haftalik bozorlik, tozalik va o‘zaro hurmatni oson boshqarish uchun yaratilgan zamonaviy Telegram Mini App.
         </p>
 
         <div class="grid grid-cols-2 gap-2 text-xs mb-4">
           <div class="bg-slate-900/70 p-2.5 rounded-2xl border border-white/5">
-            <span class="text-amber-400 font-bold">⚡ Adolatli navbat</span>
-            <p class="text-[11px] text-slate-400 mt-0.5">1 → 2 → 3 tartibda pastga suriladi</p>
+            <span class="text-amber-400 font-bold">🔀 Mustaqil navbat</span>
+            <p class="text-[11px] text-slate-400 mt-0.5">Har bir ish tartibi alohida sozlanadi</p>
           </div>
           <div class="bg-slate-900/70 p-2.5 rounded-2xl border border-white/5">
             <span class="text-emerald-400 font-bold">🏆 Reyting podiumi</span>
@@ -385,19 +424,19 @@
 
   <!-- 5 TUGMALI ZAMONAVIY PASTKI MENYU -->
   <nav id="bottom-nav" class="hidden fixed bottom-0 left-0 right-0 nav-glass px-2 pt-2 pb-3 flex justify-around z-30">
-    <button onclick="switchPage('today', this)" class="nav-btn text-indigo-400 flex flex-col items-center gap-0.5 text-[11px] font-bold">
+    <button id="nav-today" onclick="switchPage('today', this)" class="nav-btn text-indigo-400 flex flex-col items-center gap-0.5 text-[11px] font-bold">
       <span class="text-xl">🏠</span><span>Bugun</span>
     </button>
-    <button onclick="switchPage('lists', this)" class="nav-btn text-slate-400 flex flex-col items-center gap-0.5 text-[11px] font-semibold">
+    <button id="nav-lists" onclick="switchPage('lists', this)" class="nav-btn text-slate-400 flex flex-col items-center gap-0.5 text-[11px] font-semibold">
       <span class="text-xl">📝</span><span>Ro‘yxat</span>
     </button>
-    <button onclick="switchPage('members', this)" class="nav-btn text-slate-400 flex flex-col items-center gap-0.5 text-[11px] font-semibold">
+    <button id="nav-members" onclick="switchPage('members', this)" class="nav-btn text-slate-400 flex flex-col items-center gap-0.5 text-[11px] font-semibold">
       <span class="text-xl">👥</span><span>A’zolar</span>
     </button>
-    <button onclick="switchPage('rating', this)" class="nav-btn text-slate-400 flex flex-col items-center gap-0.5 text-[11px] font-semibold">
+    <button id="nav-rating" onclick="switchPage('rating', this)" class="nav-btn text-slate-400 flex flex-col items-center gap-0.5 text-[11px] font-semibold">
       <span class="text-xl">🏆</span><span>Reyting</span>
     </button>
-    <button onclick="switchPage('more', this)" class="nav-btn text-slate-400 flex flex-col items-center gap-0.5 text-[11px] font-semibold">
+    <button id="nav-more" onclick="switchPage('more', this)" class="nav-btn text-slate-400 flex flex-col items-center gap-0.5 text-[11px] font-semibold">
       <span class="text-xl">⚙️</span><span>Boshqa</span>
     </button>
   </nav>
@@ -413,7 +452,6 @@
   let modalCallback = null;
   let toastTimer = null;
 
-  // O'zbekcha aniq sana (Android WebView tiliga bog'liq bo'lmagan holda)
   function setUzbekDate() {
     const now = new Date();
     const days = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
@@ -430,7 +468,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       el.classList.add("-translate-y-24", "opacity-0");
-    }, 2600);
+    }, 2400);
   }
 
   function openModal(title, text, onConfirm) {
@@ -496,7 +534,6 @@
     document.getElementById("room-title").innerText = state.room.name;
     document.getElementById("room-code-badge").innerText = state.room.code;
 
-    // Qisqa statistika
     const pendingGroceries = state.groceries.filter(g => !g.is_done).length;
     document.getElementById("stat-members").innerText = state.members.length;
     document.getElementById("stat-groceries").innerText = pendingGroceries;
@@ -512,7 +549,7 @@
     document.getElementById("today-grocery-box").innerHTML = state.today_grocery
       ? `<div class="flex items-center gap-2.5">${avatarHtml(state.today_grocery)}<span class="font-bold text-sm text-white truncate">${escHtml(state.today_grocery.name)}</span></div>`
       : `<p class="text-xs text-slate-500 py-2">A’zo qo‘shing</p>`;
-    document.getElementById("next-grocery-label").innerText = state.next_grocery ? `Keyingi: ${state.next_grocery.name}` : "";
+    document.getElementById("next-grocery-label").innerText = state.next_grocery ? `Keyingi hafta: ${state.next_grocery.name}` : "";
 
     // Uborka taqsimoti
     document.getElementById("cleaning-schedule-list").innerHTML = state.cleaning_schedule.length
@@ -529,7 +566,7 @@
         </div>`).join("")
       : `<p class="text-xs text-slate-400 text-center py-4 bg-slate-900/50 rounded-2xl">Hali a’zolar yoki uborka ishlari kiritilmagan</p>`;
 
-    // Bozorlik ro'yxati va progress
+    // Bozorlik ro'yxati
     const totalG = state.groceries.length;
     const doneG = state.groceries.filter(g => g.is_done).length;
     document.getElementById("grocery-progress").style.width = totalG ? `${Math.round((doneG / totalG) * 100)}%` : "0%";
@@ -544,33 +581,44 @@
         </div>`).join("")
       : `<p class="text-xs text-slate-500 text-center py-4">Bozorlik ro‘yxati bo‘sh</p>`;
 
-    // Uborka ishlari
+    // Uborka ishlari (⬆️ ⬇️ bilan)
     document.getElementById("cleaning-tasks-list").innerHTML = state.cleaning_tasks.length
       ? state.cleaning_tasks.map((c, idx) => `
-        <div class="flex items-center justify-between bg-slate-900/70 border border-white/5 px-3.5 py-2.5 rounded-2xl">
+        <div class="flex items-center justify-between bg-slate-900/70 border border-white/5 px-3 py-2.5 rounded-2xl gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-6 h-6 rounded-lg bg-violet-500/20 text-violet-300 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
             <span class="text-sm text-white truncate">${escHtml(c.title)}</span>
           </div>
-          <button onclick="delCleaning(${c.id})" class="btn-tap text-rose-400/80 text-xs px-2 py-1">✕</button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveCleaningTask(${c.id}, -1)" ${idx === 0 ? "disabled" : ""} class="btn-tap w-7 h-7 rounded-lg bg-slate-800 text-slate-200 text-[10px] font-bold disabled:opacity-25">▲</button>
+            <button onclick="moveCleaningTask(${c.id}, 1)" ${idx === state.cleaning_tasks.length - 1 ? "disabled" : ""} class="btn-tap w-7 h-7 rounded-lg bg-slate-800 text-slate-200 text-[10px] font-bold disabled:opacity-25">▼</button>
+            <button onclick="delCleaning(${c.id})" class="btn-tap w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold">✕</button>
+          </div>
         </div>`).join("")
       : `<p class="text-xs text-slate-500 text-center py-4">Uborka ishlari hali qo‘shilmagan</p>`;
 
-    // To'liq navbat ro'yxatlari
-    const renderQueue = (arr, color) => arr.length
+    // ALOHIDA NAVBAT KETMA-KETLIGI (▲ ▼ TUGMALI)
+    const renderEditableQueue = (arr, category, color, firstLabel, suffixLabel = "") => arr.length
       ? arr.map((m, idx) => `
-        <div class="flex items-center justify-between bg-slate-900/70 border border-white/5 px-3 py-2 rounded-2xl">
-          <div class="flex items-center gap-2.5">
-            <span class="text-xs font-extrabold w-5 text-center ${idx === 0 ? color : "text-slate-500"}">${idx + 1}</span>
+        <div class="flex items-center justify-between bg-slate-900/75 border border-white/5 px-3 py-2.5 rounded-2xl gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-xs font-extrabold w-5 text-center shrink-0 ${idx === 0 ? color : "text-slate-500"}">${idx + 1}</span>
             ${avatarHtml(m, "w-8 h-8")}
-            <span class="text-sm font-semibold text-white">${escHtml(m.name)}</span>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-white truncate">${escHtml(m.name)}</p>
+              ${idx === 0 && firstLabel ? `<p class="text-[10px] font-semibold ${color}">${firstLabel}</p>` : (suffixLabel ? `<p class="text-[10px] text-slate-500">${idx + 1}-${suffixLabel}</p>` : "")}
+            </div>
           </div>
-          ${idx === 0 ? `<span class="text-[10px] bg-white/10 px-2 py-0.5 rounded-full font-bold ${color}">Hozirgi navbat</span>` : ""}
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="moveQueue('${category}', ${m.id}, -1)" ${idx === 0 ? "disabled" : ""} class="btn-tap w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold disabled:opacity-25">▲</button>
+            <button onclick="moveQueue('${category}', ${m.id}, 1)" ${idx === arr.length - 1 ? "disabled" : ""} class="btn-tap w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold disabled:opacity-25">▼</button>
+          </div>
         </div>`).join("")
-      : `<p class="text-xs text-slate-500 text-center py-2">A’zolar yo‘q</p>`;
+      : `<p class="text-xs text-slate-500 text-center py-3">Avval A’zolar bo‘limidan odam qo‘shing</p>`;
 
-    document.getElementById("full-cooking-queue").innerHTML = renderQueue(state.cooking_queue || [], "text-amber-400");
-    document.getElementById("full-grocery-queue").innerHTML = renderQueue(state.grocery_queue || [], "text-emerald-400");
+    document.getElementById("full-cooking-queue").innerHTML = renderEditableQueue(state.cooking_queue || [], "cooking", "text-amber-400", "Bugungi navbat");
+    document.getElementById("full-grocery-queue").innerHTML = renderEditableQueue(state.grocery_queue || [], "grocery", "text-emerald-400", "Shu haftalik navbat", "hafta");
+    document.getElementById("full-cleaning-queue").innerHTML = renderEditableQueue(state.cleaning_queue || [], "cleaning", "text-violet-400", "");
 
     // A'zolar sahifasi
     document.getElementById("members-count-badge").innerText = `${state.members.length} kishi`;
@@ -588,7 +636,7 @@
         </div>`).join("")
       : `<p class="text-xs text-slate-500 text-center py-4">Hali a’zolar qo‘shilmagan</p>`;
 
-    // Reyting Podium (Top 3)
+    // Reyting Podium
     const lb = state.leaderboard || [];
     const podiumBox = document.getElementById("podium-box");
     if (lb.length >= 1) {
@@ -612,7 +660,6 @@
       podiumBox.innerHTML = "";
     }
 
-    // Reyting to'liq ro'yxat
     document.getElementById("leaderboard-list").innerHTML = lb.length
       ? lb.map((m, idx) => `
         <div class="flex items-center justify-between bg-slate-900/70 border border-white/5 p-3 rounded-2xl">
@@ -625,7 +672,6 @@
         </div>`).join("")
       : `<p class="text-xs text-slate-500 text-center py-3">Hozircha reyting bo‘sh</p>`;
 
-    // Bajarilgan ishlar tarixi
     document.getElementById("recent-logs-list").innerHTML = state.recent_logs.length
       ? state.recent_logs.map(l => `
         <div class="flex justify-between items-center bg-slate-900/60 border border-white/5 px-3.5 py-2.5 rounded-2xl">
@@ -641,7 +687,6 @@
       : `<p class="text-slate-500 text-center py-3">Hali bajarilgan ishlar qayd etilmagan</p>`;
   }
 
-  // SAHIFALAR ALMASHTIRISH
   function switchPage(name, btn) {
     document.querySelectorAll(".page-view").forEach(el => el.classList.add("hidden"));
     document.getElementById("page-" + name).classList.remove("hidden");
@@ -663,8 +708,15 @@
       b.classList.remove("bg-indigo-600", "text-white");
       b.classList.add("text-slate-400");
     });
-    btn.classList.remove("text-slate-400");
-    btn.classList.add("bg-indigo-600", "text-white");
+    if (btn) {
+      btn.classList.remove("text-slate-400");
+      btn.classList.add("bg-indigo-600", "text-white");
+    }
+  }
+
+  function openQueuesDirectly() {
+    switchPage("lists", document.getElementById("nav-lists"));
+    switchSubList("queues", document.getElementById("subbtn-queues"));
   }
 
   function copyRoomCode() {
@@ -673,7 +725,6 @@
     showToast(`Kod nusxalandi: ${state.room.code}`, "📋");
   }
 
-  // GALEREYADAN RASM TANLASH (Kichik hajmli Base64 qilib siqadi)
   function handlePhotoUpload(input) {
     const file = input.files?.[0];
     if (!file) return;
@@ -701,7 +752,31 @@
     reader.readAsDataURL(file);
   }
 
-  // AMALLAR
+  // ALOHIDA NAVBATNI TEPAGA/PASTGA SURISH
+  async function moveQueue(category, memberId, direction) {
+    const res = await apiFetch("/api/queue/move", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ room_code: state.room.code, category, member_id: memberId, direction })
+    });
+    if (res) {
+      showToast("Tartib o‘zgartirildi", "🔀");
+      loadData();
+    }
+  }
+
+  async function moveCleaningTask(taskId, direction) {
+    const res = await apiFetch("/api/cleaning/move", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ room_code: state.room.code, task_id: taskId, direction })
+    });
+    if (res) {
+      showToast("Uborka tartibi yangilandi", "🧹");
+      loadData();
+    }
+  }
+
   async function createRoom() {
     const name = document.getElementById("create-name").value.trim();
     if (!name) return showToast("Kvartira nomini kiriting", "⚠️");
@@ -712,11 +787,7 @@
       body: JSON.stringify({ name, tg_id: user.id, full_name: user.first_name })
     });
     btn.disabled = false;
-    if (res) {
-      document.getElementById("create-name").value = "";
-      showToast("Kvartira yaratildi!", "🎉");
-      loadData();
-    }
+    if (res) { document.getElementById("create-name").value = ""; showToast("Kvartira yaratildi!", "🎉"); loadData(); }
   }
 
   async function joinRoom() {
@@ -729,11 +800,7 @@
       body: JSON.stringify({ code, tg_id: user.id, full_name: user.first_name })
     });
     btn.disabled = false;
-    if (res) {
-      document.getElementById("join-code").value = "";
-      showToast("Kvartiraga qo‘shildingiz!", "🏠");
-      loadData();
-    }
+    if (res) { document.getElementById("join-code").value = ""; showToast("Kvartiraga qo‘shildingiz!", "🏠"); loadData(); }
   }
 
   function confirmLeaveRoom() {
@@ -789,16 +856,8 @@
     if (res) { input.value = ""; loadData(); }
   }
 
-  async function toggleGrocery(id) {
-    await apiFetch(`/api/grocery/toggle/${id}`, { method: "POST" });
-    loadData();
-  }
-
-  async function delGrocery(id) {
-    await apiFetch(`/api/grocery/${id}`, { method: "DELETE" });
-    loadData();
-  }
-
+  async function toggleGrocery(id) { await apiFetch(`/api/grocery/toggle/${id}`, { method: "POST" }); loadData(); }
+  async function delGrocery(id) { await apiFetch(`/api/grocery/${id}`, { method: "DELETE" }); loadData(); }
   async function clearDoneGroceries() {
     await apiFetch(`/api/grocery/clear_done/${state.room.code}`, { method: "POST" });
     showToast("Olingan mahsulotlar tozalandi", "✨");
@@ -819,10 +878,7 @@
     if (res) { input.value = ""; showToast("Uborka ishi qo‘shildi", "🧹"); loadData(); }
   }
 
-  async function delCleaning(id) {
-    await apiFetch(`/api/cleaning/${id}`, { method: "DELETE" });
-    loadData();
-  }
+  async function delCleaning(id) { await apiFetch(`/api/cleaning/${id}`, { method: "DELETE" }); loadData(); }
 
   async function shift(category) {
     const res = await apiFetch("/api/shift", {
@@ -836,7 +892,7 @@
     const member = category === "cooking" ? state.today_cooking : state.today_grocery;
     if (!member) return showToast("Avval a’zo qo‘shing", "⚠️");
     btn.disabled = true;
-    const title = category === "cooking" ? "Ovqat pishirish" : "Bozorlik / Produkta";
+    const title = category === "cooking" ? "Ovqat pishirish" : "Haftalik produkta";
     const res = await apiFetch("/api/task/complete", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({ room_code: state.room.code, member_id: member.id, category, task_title: title, points: 10 })
