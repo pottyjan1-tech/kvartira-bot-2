@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kvartira 3.2</title>
+  <title>Kvartira 3.3</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,11 +74,62 @@
     </div>
   </div>
 
+  
+  <!-- A'ZO PROFILI MODALI (RASM O'ZGARTIRISH + NAVBATLAR + QOLGAN KUNLAR) -->
+  <div id="member-modal" onclick="if(event.target===this) closeMemberModal()" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="card rounded-3xl p-5 w-full max-w-sm fade-in border border-white/10">
+      <div class="flex justify-between items-start mb-4">
+        <div class="flex items-center gap-3.5">
+          <div class="relative">
+            <div id="mp-avatar"></div>
+            <label for="mp-photo-input" class="btn-tap cursor-pointer absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-indigo-600 border-2 border-slate-900 flex items-center justify-center text-xs shadow-lg" title="Rasmni o‘zgartirish">📷</label>
+            <input id="mp-photo-input" type="file" accept="image/*" onchange="updateExistingMemberPhoto(this)" class="hidden">
+          </div>
+          <div>
+            <h3 id="mp-name" class="text-lg font-extrabold text-white leading-tight">Ism</h3>
+            <p id="mp-points" class="text-xs text-amber-400 font-bold mt-0.5">🏆 0 ball</p>
+          </div>
+        </div>
+        <button onclick="closeMemberModal()" class="btn-tap w-8 h-8 rounded-xl bg-slate-800 text-slate-400 text-sm font-bold">✕</button>
+      </div>
+
+      <div class="space-y-2.5 mb-4">
+        <div class="bg-slate-900/80 border border-amber-500/20 rounded-2xl p-3 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-amber-300 font-bold">🍳 Ovqat navbati</p>
+            <p id="mp-cooking" class="text-xs text-white font-semibold mt-0.5">—</p>
+          </div>
+          <span id="mp-cooking-badge" class="text-[10px] px-2.5 py-1 rounded-full font-bold bg-amber-500/15 text-amber-300"></span>
+        </div>
+
+        <div class="bg-slate-900/80 border border-emerald-500/20 rounded-2xl p-3 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-emerald-300 font-bold">🛒 Produkta navbati</p>
+            <p id="mp-grocery" class="text-xs text-white font-semibold mt-0.5">—</p>
+          </div>
+          <span id="mp-grocery-badge" class="text-[10px] px-2.5 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-300"></span>
+        </div>
+
+        <div class="bg-slate-900/80 border border-violet-500/20 rounded-2xl p-3 flex items-center justify-between">
+          <div class="min-w-0 pr-2">
+            <p class="text-[11px] text-violet-300 font-bold">🧹 Shu haftalik uborka ishi</p>
+            <p id="mp-cleaning" class="text-xs text-white font-semibold mt-0.5 truncate">—</p>
+          </div>
+          <span id="mp-cleaning-badge" class="shrink-0 text-[10px] px-2.5 py-1 rounded-full font-bold"></span>
+        </div>
+      </div>
+
+      <label for="mp-photo-input" class="btn-tap cursor-pointer w-full py-2.5 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 text-xs font-bold flex items-center justify-center gap-2">
+        <span>📷</span><span>Rasm qo‘shish / o‘zgartirish</span>
+      </label>
+    </div>
+  </div>
+
   <!-- YUKLANISH -->
   <div id="loader" class="fixed inset-0 flex items-center justify-center bg-[#090d16] z-40">
     <div class="text-center">
       <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-2xl mx-auto mb-3 shadow-lg shadow-indigo-500/30 animate-bounce">🏠</div>
-      <p class="text-sm font-bold text-white">Kvartira 3.2</p>
+      <p class="text-sm font-bold text-white">Kvartira 3.3</p>
       <p class="text-xs text-slate-400 mt-1">Ma’lumotlar yuklanmoqda...</p>
     </div>
   </div>
@@ -87,7 +138,7 @@
   <div id="auth-screen" class="hidden p-5 max-w-md mx-auto pt-10 fade-in">
     <div class="text-center mb-8">
       <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-indigo-500 via-purple-500 to-emerald-500 flex items-center justify-center text-3xl mx-auto mb-4 shadow-xl shadow-indigo-500/25">🏠</div>
-      <h1 class="text-2xl font-extrabold text-white tracking-tight">Kvartira 3.2</h1>
+      <h1 class="text-2xl font-extrabold text-white tracking-tight">Kvartira 3.3</h1>
       <p class="text-slate-400 text-xs mt-1.5">Talabalar uchun aqlli navbat, reyting va boshqaruv</p>
     </div>
 
@@ -160,7 +211,7 @@
             <p id="next-cooking-label" class="text-[11px] text-slate-400 truncate mb-3"></p>
           </div>
           <div class="space-y-1.5">
-            <button onclick="completeToday('cooking', this)" class="btn-tap w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-md shadow-amber-500/20">✅ Bajardim</button>
+            <button id="btn-done-cooking" onclick="completeToday('cooking', this)" class="btn-tap w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-md shadow-amber-500/20">✅ Bajardim</button>
             <button onclick="shift('cooking')" class="btn-tap w-full py-1.5 rounded-xl bg-slate-800/80 text-slate-300 font-semibold text-[11px]">Keyingisi ↓</button>
           </div>
         </div>
@@ -177,7 +228,7 @@
             <p id="next-grocery-label" class="text-[11px] text-slate-400 truncate mb-3"></p>
           </div>
           <div class="space-y-1.5">
-            <button onclick="completeToday('grocery', this)" class="btn-tap w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-500/20">✅ Bajardim</button>
+            <button id="btn-done-grocery" onclick="completeToday('grocery', this)" class="btn-tap w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-500/20">✅ Bajardim</button>
             <button onclick="shift('grocery')" class="btn-tap w-full py-1.5 rounded-xl bg-slate-800/80 text-slate-300 font-semibold text-[11px]">Keyingi hafta ↓</button>
           </div>
         </div>
@@ -381,11 +432,11 @@
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-emerald-500 flex items-center justify-center text-xl shadow-lg">🏠</div>
             <div>
-              <h2 class="font-extrabold text-white text-base">Kvartira Bot 3.2</h2>
+              <h2 class="font-extrabold text-white text-base">Kvartira Bot 3.3</h2>
               <p class="text-[11px] text-indigo-300 font-medium">Talabalar uchun aqlli yordamchi</p>
             </div>
           </div>
-          <span class="text-[11px] bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-full font-mono font-bold">v3.2</span>
+          <span class="text-[11px] bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-full font-mono font-bold">v3.3</span>
         </div>
 
         <p class="text-xs text-slate-300 leading-relaxed mb-4">
@@ -540,30 +591,57 @@
     document.getElementById("stat-done").innerText = state.today_done_count || 0;
 
     // Ovqat kartasi
+    const cs = state.completed_status || { cooking_ids: [], grocery_ids: [], cleaning_ids: [] };
     document.getElementById("today-cooking-box").innerHTML = state.today_cooking
-      ? `<div class="flex items-center gap-2.5">${avatarHtml(state.today_cooking)}<span class="font-bold text-sm text-white truncate">${escHtml(state.today_cooking.name)}</span></div>`
+      ? `<div onclick="openMemberModal(${state.today_cooking.id})" class="cursor-pointer flex items-center gap-2.5">${avatarHtml(state.today_cooking)}<span class="font-bold text-sm text-white truncate underline decoration-amber-400/40">${escHtml(state.today_cooking.name)}</span></div>`
       : `<p class="text-xs text-slate-500 py-2">A’zo qo‘shing</p>`;
+    const cBtn = document.getElementById("btn-done-cooking");
+    if (state.today_cooking && cs.cooking_ids.includes(state.today_cooking.id)) {
+      cBtn.disabled = true;
+      cBtn.innerText = "✅ Bajarildi";
+      cBtn.className = "w-full py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 font-bold text-xs";
+    } else {
+      cBtn.disabled = false;
+      cBtn.innerText = "✅ Bajardim";
+      cBtn.className = "btn-tap w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-md shadow-amber-500/20";
+    }
     document.getElementById("next-cooking-label").innerText = state.next_cooking ? `Keyingi: ${state.next_cooking.name}` : "";
 
     // Produkta kartasi
     document.getElementById("today-grocery-box").innerHTML = state.today_grocery
-      ? `<div class="flex items-center gap-2.5">${avatarHtml(state.today_grocery)}<span class="font-bold text-sm text-white truncate">${escHtml(state.today_grocery.name)}</span></div>`
+      ? `<div onclick="openMemberModal(${state.today_grocery.id})" class="cursor-pointer flex items-center gap-2.5">${avatarHtml(state.today_grocery)}<span class="font-bold text-sm text-white truncate underline decoration-emerald-400/40">${escHtml(state.today_grocery.name)}</span></div>`
       : `<p class="text-xs text-slate-500 py-2">A’zo qo‘shing</p>`;
+    const gBtn = document.getElementById("btn-done-grocery");
+    if (state.today_grocery && cs.grocery_ids.includes(state.today_grocery.id)) {
+      gBtn.disabled = true;
+      gBtn.innerText = "✅ Bajarildi";
+      gBtn.className = "w-full py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 font-bold text-xs";
+    } else {
+      gBtn.disabled = false;
+      gBtn.innerText = "✅ Bajardim";
+      gBtn.className = "btn-tap w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-500/20";
+    }
     document.getElementById("next-grocery-label").innerText = state.next_grocery ? `Keyingi hafta: ${state.next_grocery.name}` : "";
 
     // Uborka taqsimoti
     document.getElementById("cleaning-schedule-list").innerHTML = state.cleaning_schedule.length
-      ? state.cleaning_schedule.map((item, idx) => `
+      ? state.cleaning_schedule.map((item, idx) => {
+        const isDone = cs.cleaning_ids.includes(item.member.id);
+        return `
         <div class="flex items-center justify-between bg-slate-900/70 border border-white/5 p-3 rounded-2xl gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
+          <div onclick="openMemberModal(${item.member.id})" class="cursor-pointer flex items-center gap-2.5 min-w-0 flex-1">
             ${avatarHtml(item.member, "w-10 h-10")}
             <div class="min-w-0">
               <p class="text-sm font-bold text-white truncate">${escHtml(item.member.name)}</p>
               <p class="text-xs text-violet-300 truncate">${item.task_num}. ${escHtml(item.task)}</p>
             </div>
           </div>
-          <button onclick="completeCleaning(${idx}, this)" class="btn-tap shrink-0 bg-violet-600 hover:bg-violet-500 text-white text-xs px-3 py-2 rounded-xl font-bold shadow-md shadow-violet-600/20">✅ +15</button>
-        </div>`).join("")
+          ${isDone
+            ? `<button disabled class="shrink-0 bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs px-3 py-2 rounded-xl font-bold">✅ Bajarildi</button>`
+            : `<button onclick="completeCleaning(${idx}, this)" class="btn-tap shrink-0 bg-violet-600 hover:bg-violet-500 text-white text-xs px-3 py-2 rounded-xl font-bold shadow-md shadow-violet-600/20">✅ +15</button>`
+          }
+        </div>`;
+      }).join("")
       : `<p class="text-xs text-slate-400 text-center py-4 bg-slate-900/50 rounded-2xl">Hali a’zolar yoki uborka ishlari kiritilmagan</p>`;
 
     // Bozorlik ro'yxati
@@ -625,11 +703,11 @@
     document.getElementById("members-list").innerHTML = state.members.length
       ? state.members.map(m => `
         <div class="flex items-center justify-between bg-slate-900/70 border border-white/5 p-3 rounded-2xl">
-          <div class="flex items-center gap-3 min-w-0">
+          <div onclick="openMemberModal(${m.id})" class="cursor-pointer flex items-center gap-3 min-w-0 flex-1">
             ${avatarHtml(m, "w-11 h-11")}
             <div class="min-w-0">
               <p class="text-sm font-bold text-white truncate">${escHtml(m.name)}</p>
-              <p class="text-[11px] text-amber-400 font-semibold">🏆 ${m.points || 0} ball</p>
+              <p class="text-[11px] text-slate-400">🏆 <span class="text-amber-400 font-semibold">${m.points || 0} ball</span> • Profilni ko‘rish →</p>
             </div>
           </div>
           <button onclick="confirmDelMember(${m.id}, '${escHtml(m.name)}')" class="btn-tap bg-rose-500/15 text-rose-400 text-xs font-bold px-3 py-1.5 rounded-xl">O‘chirish</button>
@@ -966,6 +1044,110 @@
       });
       if (res) { showToast("Reyting yangilandi!", "🔄"); loadData(); }
     });
+  }
+
+  
+  let activeProfileMemberId = null;
+
+  function openMemberModal(memberId) {
+    const m = (state?.members || []).find(x => x.id === memberId);
+    if (!m) return;
+    activeProfileMemberId = memberId;
+
+    document.getElementById("mp-avatar").innerHTML = avatarHtml(m, "w-14 h-14");
+    document.getElementById("mp-name").innerText = m.name;
+    document.getElementById("mp-points").innerText = `🏆 ${m.points || 0} ball`;
+
+    // Ovqat navbati (necha kundan keyin)
+    const cIdx = (state.cooking_queue || []).findIndex(x => x.id === memberId);
+    if (cIdx === 0) {
+      document.getElementById("mp-cooking").innerText = "Bugun sizning navbatingiz!";
+      document.getElementById("mp-cooking-badge").innerText = "Bugun";
+    } else if (cIdx === 1) {
+      document.getElementById("mp-cooking").innerText = "Ertaga ovqat qilasiz";
+      document.getElementById("mp-cooking-badge").innerText = "1 kun qoldi";
+    } else if (cIdx > 1) {
+      document.getElementById("mp-cooking").innerText = `${cIdx} kundan keyin`;
+      document.getElementById("mp-cooking-badge").innerText = `${cIdx} kun`;
+    } else {
+      document.getElementById("mp-cooking").innerText = "Navbatda yo‘q";
+      document.getElementById("mp-cooking-badge").innerText = "—";
+    }
+
+    // Produkta navbati (haftalik + taxminiy qolgan kunlar)
+    const gIdx = (state.grocery_queue || []).findIndex(x => x.id === memberId);
+    const daysMon = state.days_until_monday || 7;
+    if (gIdx === 0) {
+      document.getElementById("mp-grocery").innerText = "Shu hafta sizning navbatingiz!";
+      document.getElementById("mp-grocery-badge").innerText = "Shu hafta";
+    } else if (gIdx > 0) {
+      const approxDays = daysMon + (gIdx - 1) * 7;
+      document.getElementById("mp-grocery").innerText = `${gIdx} haftadan keyin`;
+      document.getElementById("mp-grocery-badge").innerText = `${approxDays} kun qoldi`;
+    } else {
+      document.getElementById("mp-grocery").innerText = "Navbatda yo‘q";
+      document.getElementById("mp-grocery-badge").innerText = "—";
+    }
+
+    // Uborka ishi
+    const clItem = (state.cleaning_schedule || []).find(x => x.member.id === memberId);
+    const clDone = (state.completed_status?.cleaning_ids || []).includes(memberId);
+    const clBadge = document.getElementById("mp-cleaning-badge");
+    if (clItem) {
+      document.getElementById("mp-cleaning").innerText = `${clItem.task_num}. ${clItem.task}`;
+      if (clDone) {
+        clBadge.innerText = "✅ Bajarildi";
+        clBadge.className = "shrink-0 text-[10px] px-2.5 py-1 rounded-full font-bold bg-emerald-500/20 text-emerald-300";
+      } else {
+        clBadge.innerText = "⏳ Kutilmoqda";
+        clBadge.className = "shrink-0 text-[10px] px-2.5 py-1 rounded-full font-bold bg-violet-500/20 text-violet-300";
+      }
+    } else {
+      document.getElementById("mp-cleaning").innerText = "Uborka ishi biriktirilmagan";
+      clBadge.innerText = "—";
+      clBadge.className = "shrink-0 text-[10px] px-2.5 py-1 rounded-full font-bold bg-slate-800 text-slate-400";
+    }
+
+    document.getElementById("member-modal").classList.remove("hidden");
+  }
+
+  function closeMemberModal() {
+    document.getElementById("member-modal").classList.add("hidden");
+    activeProfileMemberId = null;
+  }
+
+  function updateExistingMemberPhoto(input) {
+    const file = input.files?.[0];
+    if (!file || !activeProfileMemberId) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = async () => {
+        const canvas = document.createElement("canvas");
+        const size = 140;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        const b64 = canvas.toDataURL("image/jpeg", 0.72);
+        const res = await apiFetch("/api/member/photo", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ member_id: activeProfileMemberId, photo_url: b64 })
+        });
+        input.value = "";
+        if (res) {
+          showToast("Rasm yangilandi!", "📷");
+          await loadData();
+          openMemberModal(activeProfileMemberId);
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   loadData();
