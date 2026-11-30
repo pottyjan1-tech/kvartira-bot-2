@@ -2,6 +2,7 @@ import os
 import asyncio
 import random
 import string
+from datetime import datetime, timezone, timedelta
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -15,6 +16,7 @@ from database import init_db, get_pool
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 WEBAPP_URL = os.getenv("WEBAPP_URL", "https://your-app.onrender.com")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "2424")
+UZ_TZ = timezone(timedelta(hours=5))
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
@@ -31,14 +33,16 @@ async def cmd_start(message: types.Message):
 
     kb = InlineKeyboardMarkup(inline_keyboard=[[
         InlineKeyboardButton(
-            text="🏠 Kvartira 2.0 ni ochish",
+            text="🏠 Kvartira 3.0 ni ochish",
             web_app=WebAppInfo(url=WEBAPP_URL)
         )
     ]])
     await message.answer(
         f"Salom, <b>{message.from_user.first_name}</b>! 👋\n\n"
-        "<b>Kvartira Bot 2.0</b> ga xush kelibsiz!\n"
-        "Navbatlar, reyting tizimi, bozorlik ro‘yxati va anonim shikoyatlar bitta zamonaviy ilovada.\n\n"
+        "<b>Kvartira Bot 3.0</b> — talabalar va do‘stlar uchun yangilangan aqlli boshqaruv tizimi.\n\n"
+        "✨ Ovqat, produkta va uborka navbatlari\n"
+        "🏆 Ball va reyting podiumi\n"
+        "🕵️‍♂️ Anonim fikr va takliflar\n\n"
         "👨‍💻 Yaratuvchi: @Abdullayev24",
         parse_mode="HTML",
         reply_markup=kb
@@ -57,12 +61,17 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.get("/")
 async def serve_app():
-    return FileResponse("static/index.html")
+    return FileResponse(
+        "static/index.html",
+        headers={"Cache-Control": "no-cache, no-store, must-revalidate"}
+    )
 
 @app.get("/ping")
 async def ping():
-    return {"status": "alive", "bot": "Kvartira 2.0"}
+    now_uz = datetime.now(UZ_TZ).strftime("%Y-%m-%d %H:%M:%S")
+    return {"status": "alive", "bot": "Kvartira 3.0", "uz_time": now_uz}
 
+# --- MODELLAR ---
 class RoomCreate(BaseModel):
     name: str
     tg_id: int
@@ -108,15 +117,7 @@ class ComplaintReq(BaseModel):
     room_code: str
     text: str
 
-@app.get("/api/user/{tg_id}")
-async def get_user_state(tg_id: int):
-    pool = await get_pool()
-    async with pool.acquire() as conn:
-        user = await conn.fetchrow("SELECT * FROM users WHERE tg_id = $1", tg_id)
-        if not user or not user["room_code"]:
-            return {"has_room": False}
-        return await build_room_data(conn, user["room_code"], tg_id)
-
+# --- YORDAMCHI FUNKSIYA ---
 async def build_room_data(conn, code: str, tg_id: int):
     room = await conn.fetchrow("SELECT * FROM rooms WHERE code = $1", code)
     if not room:
@@ -124,21 +125,50 @@ async def build_room_data(conn, code: str, tg_id: int):
 
     members = await conn.fetch("SELECT * FROM members WHERE room_code = $1 ORDER BY position, id", code)
     cleaning_tasks = await conn.fetch("SELECT * FROM cleaning_tasks WHERE room_code = $1 ORDER BY position, id", code)
-    groceries = await conn.fetch("SELECT * FROM grocery_items WHERE room_code = $1 ORDER BY id DESC", code)
+    groceries = await conn.fetch("SELECT * FROM grocery_items WHERE room_code = $1 ORDER BY is_done ASC, id DESC", code)
     recent_logs = await conn.fetch(
-        "SELECT id, member_name, category, task_title, points, TO_CHAR(created_at, 'DD.MM HH24:MI') as time "
-        "FROM task_logs WHERE room_code = $1 ORDER BY id DESC LIMIT 15",
+        """
+        SELECT id, member_name, category, task_title, points,
+               TO_CHAR(created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Tashkent', 'DD.MM HH24:MI') AS time
+        FROM task_logs
+        WHERE room_code = $1
+        ORDER BY id DESC
+        LIMIT 20
+        """,
+        code
+    )
+    today_done_count = await conn.fetchval(
+        """
+        SELECT COUNT(*) FROM task_logs
+        WHERE room_code = $1
+          AND (created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Tashkent')::date
+              = (NOW() AT TIME ZONE 'Asia/Tashkent')::date
+        """,
         code
     )
 
     m_list = [dict(m) for m in members]
     c_list = [dict(c) for c in cleaning_tasks]
+    g_list = [dict(g) for g in groceries]
 
-    leaderboard = sorted(m_list, key=lambda x: x.get("points", 0), reverse=True)
+    leaderboard = sorted(m_list, key=lambda x: (x.get("points") or 0, -x["id"]), reverse=True)
 
-    today_cooking = m_list[room["cooking_offset"] % len(m_list)] if m_list else None
-    today_grocery = m_list[room["grocery_offset"] % len(m_list)] if m_list else None
+    # Tepadan pastga (1 -> 2 -> 3) to'liq navbat ro'yxatlari
+    cooking_queue = []
+    grocery_queue = []
+    if m_list:
+        n = len(m_list)
+        c_off = room["cooking_offset"] % n
+        g_off = room["grocery_offset"] % n
+        cooking_queue = [m_list[(c_off + i) % n] for i in range(n)]
+        grocery_queue = [m_list[(g_off + i) % n] for i in range(n)]
 
+    today_cooking = cooking_queue[0] if cooking_queue else None
+    next_cooking = cooking_queue[1] if len(cooking_queue) > 1 else None
+    today_grocery = grocery_queue[0] if grocery_queue else None
+    next_grocery = grocery_queue[1] if len(grocery_queue) > 1 else None
+
+    # Uborka taqsimoti (1 -> 2 -> 3 pastga suriladi)
     cleaning_schedule = []
     if m_list and c_list:
         for i, m in enumerate(m_list):
@@ -155,25 +185,43 @@ async def build_room_data(conn, code: str, tg_id: int):
         "members": m_list,
         "leaderboard": leaderboard,
         "cleaning_tasks": c_list,
-        "groceries": [dict(g) for g in groceries],
+        "groceries": g_list,
         "today_cooking": today_cooking,
+        "next_cooking": next_cooking,
         "today_grocery": today_grocery,
+        "next_grocery": next_grocery,
+        "cooking_queue": cooking_queue,
+        "grocery_queue": grocery_queue,
         "cleaning_schedule": cleaning_schedule,
-        "recent_logs": [dict(l) for l in recent_logs]
+        "recent_logs": [dict(l) for l in recent_logs],
+        "today_done_count": today_done_count or 0
     }
+
+# --- API YO'LLARI ---
+@app.get("/api/user/{tg_id}")
+async def get_user_state(tg_id: int):
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        user = await conn.fetchrow("SELECT * FROM users WHERE tg_id = $1", tg_id)
+        if not user or not user["room_code"]:
+            return {"has_room": False}
+        return await build_room_data(conn, user["room_code"], tg_id)
 
 @app.post("/api/room/create")
 async def create_room(req: RoomCreate):
+    name = req.name.strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="Kvartira nomini kiriting!")
     code = "KV-" + "".join(random.choices(string.digits, k=4))
     pool = await get_pool()
     async with pool.acquire() as conn:
         await conn.execute(
             "INSERT INTO rooms (code, name, admin_tg_id) VALUES ($1, $2, $3)",
-            code, req.name, req.tg_id
+            code, name, req.tg_id
         )
         await conn.execute("""
             INSERT INTO users (tg_id, full_name, room_code) VALUES ($1, $2, $3)
-            ON CONFLICT (tg_id) DO UPDATE SET room_code = $3
+            ON CONFLICT (tg_id) DO UPDATE SET full_name = $2, room_code = $3
         """, req.tg_id, req.full_name, code)
         return await build_room_data(conn, code, req.tg_id)
 
@@ -187,7 +235,7 @@ async def join_room(req: RoomJoin):
             raise HTTPException(status_code=404, detail="Bunday kvartira kodi topilmadi!")
         await conn.execute("""
             INSERT INTO users (tg_id, full_name, room_code) VALUES ($1, $2, $3)
-            ON CONFLICT (tg_id) DO UPDATE SET room_code = $3
+            ON CONFLICT (tg_id) DO UPDATE SET full_name = $2, room_code = $3
         """, req.tg_id, req.full_name, code)
         return await build_room_data(conn, code, req.tg_id)
 
@@ -200,11 +248,14 @@ async def leave_room(req: RoomLeave):
 
 @app.post("/api/member/add")
 async def add_member(req: MemberAdd):
+    name = req.name.strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="Ism kiriting!")
     pool = await get_pool()
     async with pool.acquire() as conn:
         await conn.execute(
             "INSERT INTO members (room_code, name, photo_url, points) VALUES ($1, $2, $3, 0)",
-            req.room_code, req.name, req.photo_url
+            req.room_code, name, req.photo_url.strip()
         )
     return {"ok": True}
 
@@ -217,11 +268,14 @@ async def delete_member(member_id: int):
 
 @app.post("/api/cleaning/add")
 async def add_cleaning(req: TaskAdd):
+    title = req.title.strip()
+    if not title:
+        raise HTTPException(status_code=400, detail="Ish nomini kiriting!")
     pool = await get_pool()
     async with pool.acquire() as conn:
         await conn.execute(
             "INSERT INTO cleaning_tasks (room_code, title) VALUES ($1, $2)",
-            req.room_code, req.title
+            req.room_code, title
         )
     return {"ok": True}
 
@@ -234,11 +288,14 @@ async def delete_cleaning(task_id: int):
 
 @app.post("/api/grocery/add")
 async def add_grocery(req: TaskAdd):
+    title = req.title.strip()
+    if not title:
+        raise HTTPException(status_code=400, detail="Mahsulot nomini kiriting!")
     pool = await get_pool()
     async with pool.acquire() as conn:
         await conn.execute(
             "INSERT INTO grocery_items (room_code, title) VALUES ($1, $2)",
-            req.room_code, req.title
+            req.room_code, title
         )
     return {"ok": True}
 
@@ -254,6 +311,13 @@ async def delete_grocery(item_id: int):
     pool = await get_pool()
     async with pool.acquire() as conn:
         await conn.execute("DELETE FROM grocery_items WHERE id = $1", item_id)
+    return {"ok": True}
+
+@app.post("/api/grocery/clear_done/{room_code}")
+async def clear_done_groceries(room_code: str):
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        await conn.execute("DELETE FROM grocery_items WHERE room_code = $1 AND is_done = TRUE", room_code)
     return {"ok": True}
 
 @app.post("/api/shift")
@@ -300,16 +364,20 @@ async def admin_data(req: AdminAuthReq):
     pool = await get_pool()
     async with pool.acquire() as conn:
         users = await conn.fetch("SELECT tg_id, full_name, username FROM users WHERE room_code = $1", req.room_code)
-        logs = await conn.fetch(
-            "SELECT member_name, category, task_title, points, TO_CHAR(created_at, 'DD.MM HH24:MI') as time "
-            "FROM task_logs WHERE room_code = $1 ORDER BY id DESC LIMIT 30",
+        stats = await conn.fetch(
+            """
+            SELECT category, COUNT(*) AS cnt, COALESCE(SUM(points), 0) AS pts
+            FROM task_logs
+            WHERE room_code = $1
+            GROUP BY category
+            """,
             req.room_code
         )
         total_tasks = await conn.fetchval("SELECT COUNT(*) FROM task_logs WHERE room_code = $1", req.room_code)
     return {
         "ok": True,
         "users": [dict(u) for u in users],
-        "logs": [dict(l) for l in logs],
+        "stats": [dict(s) for s in stats],
         "total_tasks": total_tasks or 0
     }
 
@@ -325,6 +393,9 @@ async def reset_points(req: ResetPointsReq):
 
 @app.post("/api/complaint")
 async def send_complaint(req: ComplaintReq):
+    text = req.text.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Xabar matnini yozing!")
     pool = await get_pool()
     async with pool.acquire() as conn:
         users = await conn.fetch("SELECT tg_id FROM users WHERE room_code = $1", req.room_code)
@@ -332,7 +403,7 @@ async def send_complaint(req: ComplaintReq):
     msg_text = (
         "🕵️‍♂️ <b>ANONIM SHIKOYAT / TAKLIF</b>\n"
         "━━━━━━━━━━━━━━━━━━\n"
-        f"{req.text}\n"
+        f"{text}\n"
         "━━━━━━━━━━━━━━━━━━\n"
         "<i>Kim yuborgani sir saqlanadi.</i>"
     )
