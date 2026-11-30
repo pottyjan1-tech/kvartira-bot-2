@@ -33,14 +33,15 @@ async def cmd_start(message: types.Message):
 
     kb = InlineKeyboardMarkup(inline_keyboard=[[
         InlineKeyboardButton(
-            text="🏠 Kvartira 3.0 ni ochish",
+            text="🏠 Kvartira 3.1 ni ochish",
             web_app=WebAppInfo(url=WEBAPP_URL)
         )
     ]])
     await message.answer(
         f"Salom, <b>{message.from_user.first_name}</b>! 👋\n\n"
-        "<b>Kvartira Bot 3.0</b> — talabalar va do‘stlar uchun yangilangan aqlli boshqaruv tizimi.\n\n"
-        "✨ Ovqat, produkta va uborka navbatlari\n"
+        "<b>Kvartira Bot 3.1</b> — talabalar va do‘stlar uchun aqlli boshqaruv tizimi.\n\n"
+        "✨ Ovqat, haftalik produkta va uborka navbatlari\n"
+        "🔀 Har bir vazifa uchun alohida ketma-ketlik\n"
         "🏆 Ball va reyting podiumi\n"
         "🕵️‍♂️ Anonim fikr va takliflar\n\n"
         "👨‍💻 Yaratuvchi: @Abdullayev24",
@@ -69,7 +70,7 @@ async def serve_app():
 @app.get("/ping")
 async def ping():
     now_uz = datetime.now(UZ_TZ).strftime("%Y-%m-%d %H:%M:%S")
-    return {"status": "alive", "bot": "Kvartira 3.0", "uz_time": now_uz}
+    return {"status": "alive", "bot": "Kvartira 3.1", "uz_time": now_uz}
 
 # --- MODELLAR ---
 class RoomCreate(BaseModel):
@@ -97,6 +98,17 @@ class TaskAdd(BaseModel):
 class ShiftReq(BaseModel):
     room_code: str
     category: str
+
+class MoveQueueReq(BaseModel):
+    room_code: str
+    category: str   # cooking, grocery, cleaning
+    member_id: int
+    direction: int  # -1 (tepaga) yoki +1 (pastga)
+
+class MoveCleaningTaskReq(BaseModel):
+    room_code: str
+    task_id: int
+    direction: int  # -1 (tepaga) yoki +1 (pastga)
 
 class CompleteTaskReq(BaseModel):
     room_code: str
@@ -153,25 +165,29 @@ async def build_room_data(conn, code: str, tg_id: int):
 
     leaderboard = sorted(m_list, key=lambda x: (x.get("points") or 0, -x["id"]), reverse=True)
 
-    # Tepadan pastga (1 -> 2 -> 3) to'liq navbat ro'yxatlari
+    # Har bir vazifa uchun ALOHIDA tartiblangan ro'yxatlar
+    cooking_base = sorted(m_list, key=lambda x: (x.get("cooking_pos") or 0, x["id"]))
+    grocery_base = sorted(m_list, key=lambda x: (x.get("grocery_pos") or 0, x["id"]))
+    cleaning_base = sorted(m_list, key=lambda x: (x.get("cleaning_pos") or 0, x["id"]))
+
     cooking_queue = []
     grocery_queue = []
     if m_list:
         n = len(m_list)
         c_off = room["cooking_offset"] % n
         g_off = room["grocery_offset"] % n
-        cooking_queue = [m_list[(c_off + i) % n] for i in range(n)]
-        grocery_queue = [m_list[(g_off + i) % n] for i in range(n)]
+        cooking_queue = [cooking_base[(c_off + i) % n] for i in range(n)]
+        grocery_queue = [grocery_base[(g_off + i) % n] for i in range(n)]
 
     today_cooking = cooking_queue[0] if cooking_queue else None
     next_cooking = cooking_queue[1] if len(cooking_queue) > 1 else None
     today_grocery = grocery_queue[0] if grocery_queue else None
     next_grocery = grocery_queue[1] if len(grocery_queue) > 1 else None
 
-    # Uborka taqsimoti (1 -> 2 -> 3 pastga suriladi)
+    # Uborka taqsimoti (cleaning_base tartibida pastga suriladi)
     cleaning_schedule = []
-    if m_list and c_list:
-        for i, m in enumerate(m_list):
+    if cleaning_base and c_list:
+        for i, m in enumerate(cleaning_base):
             task_idx = (i + room["cleaning_offset"]) % len(c_list)
             cleaning_schedule.append({
                 "member": m,
@@ -192,6 +208,7 @@ async def build_room_data(conn, code: str, tg_id: int):
         "next_grocery": next_grocery,
         "cooking_queue": cooking_queue,
         "grocery_queue": grocery_queue,
+        "cleaning_queue": cleaning_base,
         "cleaning_schedule": cleaning_schedule,
         "recent_logs": [dict(l) for l in recent_logs],
         "today_done_count": today_done_count or 0
@@ -253,9 +270,18 @@ async def add_member(req: MemberAdd):
         raise HTTPException(status_code=400, detail="Ism kiriting!")
     pool = await get_pool()
     async with pool.acquire() as conn:
+        mx = await conn.fetchrow("""
+            SELECT COALESCE(MAX(cooking_pos), 0) + 1 AS cp,
+                   COALESCE(MAX(grocery_pos), 0) + 1 AS gp,
+                   COALESCE(MAX(cleaning_pos), 0) + 1 AS clp
+            FROM members WHERE room_code = $1
+        """, req.room_code)
         await conn.execute(
-            "INSERT INTO members (room_code, name, photo_url, points) VALUES ($1, $2, $3, 0)",
-            req.room_code, name, req.photo_url.strip()
+            """
+            INSERT INTO members (room_code, name, photo_url, points, cooking_pos, grocery_pos, cleaning_pos)
+            VALUES ($1, $2, $3, 0, $4, $5, $6)
+            """,
+            req.room_code, name, req.photo_url.strip(), mx["cp"], mx["gp"], mx["clp"]
         )
     return {"ok": True}
 
@@ -266,6 +292,53 @@ async def delete_member(member_id: int):
         await conn.execute("DELETE FROM members WHERE id = $1", member_id)
     return {"ok": True}
 
+# HAR BIR VAZIFA UCHUN ALOHIDA NAVBAT KETMA-KETLIGINI O'ZGARTIRISH
+@app.post("/api/queue/move")
+async def move_queue(req: MoveQueueReq):
+    col_map = {
+        "cooking": ("cooking_pos", "cooking_offset"),
+        "grocery": ("grocery_pos", "grocery_offset"),
+        "cleaning": ("cleaning_pos", None)
+    }
+    if req.category not in col_map:
+        raise HTTPException(status_code=400, detail="Noto'g'ri kategoriya")
+
+    pos_col, offset_col = col_map[req.category]
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        room = await conn.fetchrow("SELECT * FROM rooms WHERE code = $1", req.room_code)
+        if not room:
+            raise HTTPException(status_code=404, detail="Kvartira topilmadi")
+
+        rows = await conn.fetch(
+            f"SELECT id FROM members WHERE room_code = $1 ORDER BY {pos_col}, id",
+            req.room_code
+        )
+        ids = [r["id"] for r in rows]
+        if len(ids) < 2:
+            return {"ok": True}
+
+        # Ovqat va Produkta uchun ko'rinib turgan tartibni olib, shu tartibda almashtiramiz
+        if offset_col:
+            off = room[offset_col] % len(ids)
+            ids = ids[off:] + ids[:off]
+
+        if req.member_id not in ids:
+            raise HTTPException(status_code=404, detail="A'zo topilmadi")
+
+        idx = ids.index(req.member_id)
+        new_idx = idx + (-1 if req.direction < 0 else 1)
+        if 0 <= new_idx < len(ids):
+            ids[idx], ids[new_idx] = ids[new_idx], ids[idx]
+
+        async with conn.transaction():
+            for order_num, mid in enumerate(ids, start=1):
+                await conn.execute(f"UPDATE members SET {pos_col} = $1 WHERE id = $2", order_num, mid)
+            if offset_col:
+                await conn.execute(f"UPDATE rooms SET {offset_col} = 0 WHERE code = $1", req.room_code)
+
+    return {"ok": True}
+
 @app.post("/api/cleaning/add")
 async def add_cleaning(req: TaskAdd):
     title = req.title.strip()
@@ -273,10 +346,34 @@ async def add_cleaning(req: TaskAdd):
         raise HTTPException(status_code=400, detail="Ish nomini kiriting!")
     pool = await get_pool()
     async with pool.acquire() as conn:
-        await conn.execute(
-            "INSERT INTO cleaning_tasks (room_code, title) VALUES ($1, $2)",
-            req.room_code, title
+        next_pos = await conn.fetchval(
+            "SELECT COALESCE(MAX(position), 0) + 1 FROM cleaning_tasks WHERE room_code = $1",
+            req.room_code
         )
+        await conn.execute(
+            "INSERT INTO cleaning_tasks (room_code, title, position) VALUES ($1, $2, $3)",
+            req.room_code, title, next_pos
+        )
+    return {"ok": True}
+
+@app.post("/api/cleaning/move")
+async def move_cleaning_task(req: MoveCleaningTaskReq):
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            "SELECT id FROM cleaning_tasks WHERE room_code = $1 ORDER BY position, id",
+            req.room_code
+        )
+        ids = [r["id"] for r in rows]
+        if len(ids) < 2 or req.task_id not in ids:
+            return {"ok": True}
+        idx = ids.index(req.task_id)
+        new_idx = idx + (-1 if req.direction < 0 else 1)
+        if 0 <= new_idx < len(ids):
+            ids[idx], ids[new_idx] = ids[new_idx], ids[idx]
+        async with conn.transaction():
+            for order_num, tid in enumerate(ids, start=1):
+                await conn.execute("UPDATE cleaning_tasks SET position = $1 WHERE id = $2", order_num, tid)
     return {"ok": True}
 
 @app.delete("/api/cleaning/{task_id}")

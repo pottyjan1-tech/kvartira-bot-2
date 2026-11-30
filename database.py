@@ -35,12 +35,18 @@ async def init_db():
                 name TEXT NOT NULL,
                 photo_url TEXT DEFAULT '',
                 position INT DEFAULT 0,
+                cooking_pos INT DEFAULT 0,
+                grocery_pos INT DEFAULT 0,
+                cleaning_pos INT DEFAULT 0,
                 points INT DEFAULT 0
             );
         """)
-        await conn.execute("""
-            ALTER TABLE members ADD COLUMN IF NOT EXISTS points INT DEFAULT 0;
-        """)
+        # Eski bazalar uchun yangi ustunlarni xavfsiz qo'shish
+        await conn.execute("ALTER TABLE members ADD COLUMN IF NOT EXISTS points INT DEFAULT 0;")
+        await conn.execute("ALTER TABLE members ADD COLUMN IF NOT EXISTS cooking_pos INT DEFAULT 0;")
+        await conn.execute("ALTER TABLE members ADD COLUMN IF NOT EXISTS grocery_pos INT DEFAULT 0;")
+        await conn.execute("ALTER TABLE members ADD COLUMN IF NOT EXISTS cleaning_pos INT DEFAULT 0;")
+
         await conn.execute("""
             CREATE TABLE IF NOT EXISTS cleaning_tasks (
                 id SERIAL PRIMARY KEY,
