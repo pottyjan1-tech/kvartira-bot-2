@@ -33,15 +33,15 @@ async def cmd_start(message: types.Message):
 
     kb = InlineKeyboardMarkup(inline_keyboard=[[
         InlineKeyboardButton(
-            text="🏠 Kvartira 3.2 ni ochish",
+            text="🏠 Kvartira 3.3 ni ochish",
             web_app=WebAppInfo(url=WEBAPP_URL)
         )
     ]])
     await message.answer(
         f"Salom, <b>{message.from_user.first_name}</b>! 👋\n\n"
-        "<b>Kvartira Bot 3.2</b> — talabalar va do‘stlar uchun aqlli boshqaruv tizimi.\n\n"
+        "<b>Kvartira Bot 3.3</b> — talabalar va do‘stlar uchun aqlli boshqaruv tizimi.\n\n"
         "✨ Ovqat (kunlik), produkta va uborka (haftalik) avtomatik navbatlari\n"
-        "🔀 Har bir vazifa uchun alohida ketma-ketlik\n"
+        "👤 A’zo profili, rasm o‘zgartirish va qolgan kunlar hisobi\n"
         "🏆 Ball va reyting podiumi\n"
         "🕵️‍♂️ Anonim fikr va takliflar\n\n"
         "👨‍💻 Yaratuvchi: @Abdullayev24",
@@ -70,7 +70,7 @@ async def serve_app():
 @app.get("/ping")
 async def ping():
     now_uz = datetime.now(UZ_TZ).strftime("%Y-%m-%d %H:%M:%S")
-    return {"status": "alive", "bot": "Kvartira 3.2", "uz_time": now_uz}
+    return {"status": "alive", "bot": "Kvartira 3.3", "uz_time": now_uz}
 
 # --- MODELLAR ---
 class RoomCreate(BaseModel):
@@ -91,6 +91,10 @@ class MemberAdd(BaseModel):
     name: str
     photo_url: str = ""
 
+class MemberPhotoUpdate(BaseModel):
+    member_id: int
+    photo_url: str
+
 class TaskAdd(BaseModel):
     room_code: str
     title: str
@@ -101,14 +105,14 @@ class ShiftReq(BaseModel):
 
 class MoveQueueReq(BaseModel):
     room_code: str
-    category: str   # cooking, grocery, cleaning
+    category: str
     member_id: int
-    direction: int  # -1 (tepaga) yoki +1 (pastga)
+    direction: int
 
 class MoveCleaningTaskReq(BaseModel):
     room_code: str
     task_id: int
-    direction: int  # -1 (tepaga) yoki +1 (pastga)
+    direction: int
 
 class CompleteTaskReq(BaseModel):
     room_code: str
@@ -144,7 +148,6 @@ async def sync_auto_rotations(conn, room):
 
     changed = False
 
-    # 1. Ovqat: kun tugab yangi kun boshlanganda avtomatik keyingi odamga o'tadi
     if last_c is None:
         last_c = today
         changed = True
@@ -153,7 +156,6 @@ async def sync_auto_rotations(conn, room):
         last_c = today
         changed = True
 
-    # 2. Produkta: hafta tugab yangi hafta (dushanba) boshlanganda keyingi odamga o'tadi
     if last_g is None:
         last_g = current_monday
         changed = True
@@ -164,7 +166,6 @@ async def sync_auto_rotations(conn, room):
             last_g = current_monday
             changed = True
 
-    # 3. Uborka: hafta tugab yangi hafta (dushanba) boshlanganda keyingi ishga o'tadi
     if last_cl is None:
         last_cl = current_monday
         changed = True
@@ -199,8 +200,11 @@ async def build_room_data(conn, code: str, tg_id: int):
     if not room:
         return {"has_room": False}
 
-    # Avtomatik kun/hafta almashishini tekshiramiz
     room = await sync_auto_rotations(conn, room)
+
+    today = datetime.now(UZ_TZ).date()
+    current_monday = today - timedelta(days=today.weekday())
+    days_until_monday = 7 - today.weekday()
 
     members = await conn.fetch("SELECT * FROM members WHERE room_code = $1 ORDER BY position, id", code)
     cleaning_tasks = await conn.fetch("SELECT * FROM cleaning_tasks WHERE room_code = $1 ORDER BY position, id", code)
@@ -220,11 +224,40 @@ async def build_room_data(conn, code: str, tg_id: int):
         """
         SELECT COUNT(*) FROM task_logs
         WHERE room_code = $1
-          AND (created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Tashkent')::date
-              = (NOW() AT TIME ZONE 'Asia/Tashkent')::date
+          AND (created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Tashkent')::date = $2
         """,
-        code
+        code, today
     )
+
+    # Joriy davr ichida allaqachon bajarilgan vazifalar
+    done_cooking_rows = await conn.fetch(
+        """
+        SELECT DISTINCT member_id FROM task_logs
+        WHERE room_code = $1 AND category = 'cooking'
+          AND (created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Tashkent')::date = $2
+        """,
+        code, today
+    )
+    done_grocery_rows = await conn.fetch(
+        """
+        SELECT DISTINCT member_id FROM task_logs
+        WHERE room_code = $1 AND category = 'grocery'
+          AND (created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Tashkent')::date >= $2
+        """,
+        code, current_monday
+    )
+    done_cleaning_rows = await conn.fetch(
+        """
+        SELECT DISTINCT member_id FROM task_logs
+        WHERE room_code = $1 AND category = 'cleaning'
+          AND (created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Tashkent')::date >= $2
+        """,
+        code, current_monday
+    )
+
+    done_cooking_ids = [r["member_id"] for r in done_cooking_rows]
+    done_grocery_ids = [r["member_id"] for r in done_grocery_rows]
+    done_cleaning_ids = [r["member_id"] for r in done_cleaning_rows]
 
     m_list = [dict(m) for m in members]
     c_list = [dict(c) for c in cleaning_tasks]
@@ -266,6 +299,12 @@ async def build_room_data(conn, code: str, tg_id: int):
             "code": room["code"],
             "name": room["name"],
             "admin_tg_id": room["admin_tg_id"]
+        },
+        "days_until_monday": days_until_monday,
+        "completed_status": {
+            "cooking_ids": done_cooking_ids,
+            "grocery_ids": done_grocery_ids,
+            "cleaning_ids": done_cleaning_ids
         },
         "members": m_list,
         "leaderboard": leaderboard,
@@ -356,6 +395,17 @@ async def add_member(req: MemberAdd):
             VALUES ($1, $2, $3, 0, $4, $5, $6)
             """,
             req.room_code, name, req.photo_url.strip(), mx["cp"], mx["gp"], mx["clp"]
+        )
+    return {"ok": True}
+
+# MAVJUD A'ZONING RASMINI QO'SHISH / O'ZGARTIRISH
+@app.post("/api/member/photo")
+async def update_member_photo(req: MemberPhotoUpdate):
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        await conn.execute(
+            "UPDATE members SET photo_url = $1 WHERE id = $2",
+            req.photo_url.strip(), req.member_id
         )
     return {"ok": True}
 
@@ -489,7 +539,6 @@ async def clear_done_groceries(room_code: str):
         await conn.execute("DELETE FROM grocery_items WHERE room_code = $1 AND is_done = TRUE", room_code)
     return {"ok": True}
 
-# Qo'lda navbatni surish (tahrirlash uchun saqlab qolindi)
 @app.post("/api/shift")
 async def shift_rotation(req: ShiftReq):
     col_map = {
@@ -505,14 +554,43 @@ async def shift_rotation(req: ShiftReq):
         await conn.execute(f"UPDATE rooms SET {col} = {col} + 1 WHERE code = $1", req.room_code)
     return {"ok": True}
 
-# BAJARDIM -> Faqat ball qo'shadi va tarixga yozadi, navbatni o'tkazib yubormaydi!
+# BAJARDIM -> Har bir davr (kun/hafta) uchun FAQAT 1 MARTA ball beradi!
 @app.post("/api/task/complete")
 async def complete_task(req: CompleteTaskReq):
+    today = datetime.now(UZ_TZ).date()
+    current_monday = today - timedelta(days=today.weekday())
     pool = await get_pool()
     async with pool.acquire() as conn:
         member = await conn.fetchrow("SELECT name FROM members WHERE id = $1", req.member_id)
         if not member:
             raise HTTPException(status_code=404, detail="A'zo topilmadi")
+
+        # Qayta-qayta ball yozilmasligini tekshirish
+        if req.category == "cooking":
+            exists = await conn.fetchval(
+                """
+                SELECT 1 FROM task_logs
+                WHERE room_code = $1 AND member_id = $2 AND category = 'cooking'
+                  AND (created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Tashkent')::date = $3
+                LIMIT 1
+                """,
+                req.room_code, req.member_id, today
+            )
+            if exists:
+                raise HTTPException(status_code=400, detail="Bugungi ovqat uchun ball allaqachon berilgan!")
+        else:
+            exists = await conn.fetchval(
+                """
+                SELECT 1 FROM task_logs
+                WHERE room_code = $1 AND member_id = $2 AND category = $3
+                  AND (created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Tashkent')::date >= $4
+                LIMIT 1
+                """,
+                req.room_code, req.member_id, req.category, current_monday
+            )
+            if exists:
+                raise HTTPException(status_code=400, detail="Bu haftalik vazifa uchun ball allaqachon berilgan!")
+
         await conn.execute(
             "UPDATE members SET points = COALESCE(points, 0) + $1 WHERE id = $2",
             req.points, req.member_id
