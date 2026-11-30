@@ -34,8 +34,12 @@ async def init_db():
                 room_code TEXT REFERENCES rooms(code) ON DELETE CASCADE,
                 name TEXT NOT NULL,
                 photo_url TEXT DEFAULT '',
-                position INT DEFAULT 0
+                position INT DEFAULT 0,
+                points INT DEFAULT 0
             );
+        """)
+        await conn.execute("""
+            ALTER TABLE members ADD COLUMN IF NOT EXISTS points INT DEFAULT 0;
         """)
         await conn.execute("""
             CREATE TABLE IF NOT EXISTS cleaning_tasks (
@@ -51,6 +55,18 @@ async def init_db():
                 room_code TEXT REFERENCES rooms(code) ON DELETE CASCADE,
                 title TEXT NOT NULL,
                 is_done BOOLEAN DEFAULT FALSE
+            );
+        """)
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS task_logs (
+                id SERIAL PRIMARY KEY,
+                room_code TEXT REFERENCES rooms(code) ON DELETE CASCADE,
+                member_id INT REFERENCES members(id) ON DELETE CASCADE,
+                member_name TEXT NOT NULL,
+                category TEXT NOT NULL,
+                task_title TEXT NOT NULL,
+                points INT DEFAULT 10,
+                created_at TIMESTAMP DEFAULT NOW()
             );
         """)
 

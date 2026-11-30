@@ -14,6 +14,7 @@ from database import init_db, get_pool
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 WEBAPP_URL = os.getenv("WEBAPP_URL", "https://your-app.onrender.com")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "2424")
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
@@ -36,7 +37,8 @@ async def cmd_start(message: types.Message):
     ]])
     await message.answer(
         f"Salom, <b>{message.from_user.first_name}</b>! 👋\n\n"
-        "Kvartira Bot 2.0 ga xush kelibsiz. Barcha navbatlar, bozorlik ro‘yxati va anonim shikoyatlar quyidagi ilova ichida.\n\n"
+        "<b>Kvartira Bot 2.0</b> ga xush kelibsiz!\n"
+        "Navbatlar, reyting tizimi, bozorlik ro‘yxati va anonim shikoyatlar bitta zamonaviy ilovada.\n\n"
         "👨‍💻 Yaratuvchi: @Abdullayev24",
         parse_mode="HTML",
         reply_markup=kb
@@ -61,7 +63,6 @@ async def serve_app():
 async def ping():
     return {"status": "alive", "bot": "Kvartira 2.0"}
 
-# --- API MODELLARI ---
 class RoomCreate(BaseModel):
     name: str
     tg_id: int
@@ -88,11 +89,25 @@ class ShiftReq(BaseModel):
     room_code: str
     category: str
 
+class CompleteTaskReq(BaseModel):
+    room_code: str
+    member_id: int
+    category: str
+    task_title: str
+    points: int = 10
+
+class AdminAuthReq(BaseModel):
+    room_code: str
+    password: str
+
+class ResetPointsReq(BaseModel):
+    room_code: str
+    password: str
+
 class ComplaintReq(BaseModel):
     room_code: str
     text: str
 
-# --- API YO'LLARI ---
 @app.get("/api/user/{tg_id}")
 async def get_user_state(tg_id: int):
     pool = await get_pool()
@@ -110,10 +125,16 @@ async def build_room_data(conn, code: str, tg_id: int):
     members = await conn.fetch("SELECT * FROM members WHERE room_code = $1 ORDER BY position, id", code)
     cleaning_tasks = await conn.fetch("SELECT * FROM cleaning_tasks WHERE room_code = $1 ORDER BY position, id", code)
     groceries = await conn.fetch("SELECT * FROM grocery_items WHERE room_code = $1 ORDER BY id DESC", code)
-    room_users = await conn.fetch("SELECT tg_id, full_name, username FROM users WHERE room_code = $1", code)
+    recent_logs = await conn.fetch(
+        "SELECT id, member_name, category, task_title, points, TO_CHAR(created_at, 'DD.MM HH24:MI') as time "
+        "FROM task_logs WHERE room_code = $1 ORDER BY id DESC LIMIT 15",
+        code
+    )
 
     m_list = [dict(m) for m in members]
     c_list = [dict(c) for c in cleaning_tasks]
+
+    leaderboard = sorted(m_list, key=lambda x: x.get("points", 0), reverse=True)
 
     today_cooking = m_list[room["cooking_offset"] % len(m_list)] if m_list else None
     today_grocery = m_list[room["grocery_offset"] % len(m_list)] if m_list else None
@@ -130,15 +151,15 @@ async def build_room_data(conn, code: str, tg_id: int):
 
     return {
         "has_room": True,
-        "is_admin": (room["admin_tg_id"] == tg_id),
         "room": dict(room),
         "members": m_list,
+        "leaderboard": leaderboard,
         "cleaning_tasks": c_list,
         "groceries": [dict(g) for g in groceries],
         "today_cooking": today_cooking,
         "today_grocery": today_grocery,
         "cleaning_schedule": cleaning_schedule,
-        "users": [dict(u) for u in room_users]
+        "recent_logs": [dict(l) for l in recent_logs]
     }
 
 @app.post("/api/room/create")
@@ -182,7 +203,7 @@ async def add_member(req: MemberAdd):
     pool = await get_pool()
     async with pool.acquire() as conn:
         await conn.execute(
-            "INSERT INTO members (room_code, name, photo_url) VALUES ($1, $2, $3)",
+            "INSERT INTO members (room_code, name, photo_url, points) VALUES ($1, $2, $3, 0)",
             req.room_code, req.name, req.photo_url
         )
     return {"ok": True}
@@ -248,6 +269,58 @@ async def shift_rotation(req: ShiftReq):
     pool = await get_pool()
     async with pool.acquire() as conn:
         await conn.execute(f"UPDATE rooms SET {col} = {col} + 1 WHERE code = $1", req.room_code)
+    return {"ok": True}
+
+@app.post("/api/task/complete")
+async def complete_task(req: CompleteTaskReq):
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        member = await conn.fetchrow("SELECT name FROM members WHERE id = $1", req.member_id)
+        if not member:
+            raise HTTPException(status_code=404, detail="A'zo topilmadi")
+        await conn.execute(
+            "UPDATE members SET points = COALESCE(points, 0) + $1 WHERE id = $2",
+            req.points, req.member_id
+        )
+        await conn.execute(
+            "INSERT INTO task_logs (room_code, member_id, member_name, category, task_title, points) "
+            "VALUES ($1, $2, $3, $4, $5, $6)",
+            req.room_code, req.member_id, member["name"], req.category, req.task_title, req.points
+        )
+        if req.category == "cooking":
+            await conn.execute("UPDATE rooms SET cooking_offset = cooking_offset + 1 WHERE code = $1", req.room_code)
+        elif req.category == "grocery":
+            await conn.execute("UPDATE rooms SET grocery_offset = grocery_offset + 1 WHERE code = $1", req.room_code)
+    return {"ok": True}
+
+@app.post("/api/admin/data")
+async def admin_data(req: AdminAuthReq):
+    if req.password.strip() != ADMIN_PASSWORD:
+        raise HTTPException(status_code=403, detail="Parol noto'g'ri!")
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        users = await conn.fetch("SELECT tg_id, full_name, username FROM users WHERE room_code = $1", req.room_code)
+        logs = await conn.fetch(
+            "SELECT member_name, category, task_title, points, TO_CHAR(created_at, 'DD.MM HH24:MI') as time "
+            "FROM task_logs WHERE room_code = $1 ORDER BY id DESC LIMIT 30",
+            req.room_code
+        )
+        total_tasks = await conn.fetchval("SELECT COUNT(*) FROM task_logs WHERE room_code = $1", req.room_code)
+    return {
+        "ok": True,
+        "users": [dict(u) for u in users],
+        "logs": [dict(l) for l in logs],
+        "total_tasks": total_tasks or 0
+    }
+
+@app.post("/api/admin/reset_points")
+async def reset_points(req: ResetPointsReq):
+    if req.password.strip() != ADMIN_PASSWORD:
+        raise HTTPException(status_code=403, detail="Parol noto'g'ri!")
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        await conn.execute("UPDATE members SET points = 0 WHERE room_code = $1", req.room_code)
+        await conn.execute("DELETE FROM task_logs WHERE room_code = $1", req.room_code)
     return {"ok": True}
 
 @app.post("/api/complaint")
