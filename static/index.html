@@ -119,6 +119,12 @@
         <div id="admin-users-list" class="space-y-1.5 text-xs text-slate-300"></div>
       </div>
 
+      <div class="glass rounded-2xl p-4">
+        <h2 class="font-semibold mb-2 text-amber-400">🔄 Kvartirani almashtirish</h2>
+        <p class="text-xs text-slate-400 mb-3">Hozirgi kvartiradan chiqib, boshqa kod orqali qo‘shilish yoki yangi kvartira ochish.</p>
+        <button onclick="leaveRoom()" class="w-full bg-slate-800 hover:bg-rose-600/80 border border-rose-500/40 text-rose-300 hover:text-white py-2.5 rounded-xl text-sm font-semibold transition">🚪 Kvartiradan chiqish</button>
+      </div>
+
       <div class="glass rounded-2xl p-4 text-center">
         <p class="text-sm font-semibold text-white">Kvartira Bot 2.0</p>
         <p class="text-xs text-slate-400 mt-1">Yaratuvchi: <a href="https://t.me/Abdullayev24" class="text-indigo-400 font-semibold">@Abdullayev24</a></p>
@@ -216,6 +222,8 @@
           <span>${u.full_name || "Noma’lum"}</span>
           <span class="text-slate-500">${u.username ? "@"+u.username : u.tg_id}</span>
         </div>`).join("");
+    } else {
+      document.getElementById("admin-panel").classList.add("hidden");
     }
   }
 
@@ -228,6 +236,8 @@
     const name = document.getElementById("create-name").value.trim();
     if (!name) return;
     await fetch("/api/room/create", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ name, tg_id: user.id, full_name: user.first_name }) });
+    document.getElementById("create-name").value = "";
+    switchTab("today");
     loadData();
   }
 
@@ -236,6 +246,18 @@
     if (!code) return;
     const res = await fetch("/api/room/join", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ code, tg_id: user.id, full_name: user.first_name }) });
     if (!res.ok) return tg.showAlert("Kod noto‘g‘ri!");
+    document.getElementById("join-code").value = "";
+    switchTab("today");
+    loadData();
+  }
+
+  async function leaveRoom() {
+    if (!confirm("Rostdan ham bu kvartiradan chiqmoqchimisiz?")) return;
+    await fetch("/api/room/leave", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ tg_id: user.id })
+    });
     loadData();
   }
 
