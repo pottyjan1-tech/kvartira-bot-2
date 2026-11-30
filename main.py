@@ -57,7 +57,6 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 async def serve_app():
     return FileResponse("static/index.html")
 
-# Render muzlab qolmasligi uchun (UptimeRobot / Cron-job shu manzilni ping qiladi)
 @app.get("/ping")
 async def ping():
     return {"status": "alive", "bot": "Kvartira 2.0"}
@@ -73,6 +72,9 @@ class RoomJoin(BaseModel):
     tg_id: int
     full_name: str = ""
 
+class RoomLeave(BaseModel):
+    tg_id: int
+
 class MemberAdd(BaseModel):
     room_code: str
     name: str
@@ -84,7 +86,7 @@ class TaskAdd(BaseModel):
 
 class ShiftReq(BaseModel):
     room_code: str
-    category: str  # cooking, grocery, cleaning
+    category: str
 
 class ComplaintReq(BaseModel):
     room_code: str
@@ -113,11 +115,9 @@ async def build_room_data(conn, code: str, tg_id: int):
     m_list = [dict(m) for m in members]
     c_list = [dict(c) for c in cleaning_tasks]
 
-    # TEPADAN PASTGA NAVBAT FORMULASI (1 -> 2 -> 3)
     today_cooking = m_list[room["cooking_offset"] % len(m_list)] if m_list else None
     today_grocery = m_list[room["grocery_offset"] % len(m_list)] if m_list else None
 
-    # Uborka taqsimoti: 1-ishni qilgan odam keyingi safar 2-ishni qiladi (i + offset)
     cleaning_schedule = []
     if m_list and c_list:
         for i, m in enumerate(m_list):
@@ -169,6 +169,13 @@ async def join_room(req: RoomJoin):
             ON CONFLICT (tg_id) DO UPDATE SET room_code = $3
         """, req.tg_id, req.full_name, code)
         return await build_room_data(conn, code, req.tg_id)
+
+@app.post("/api/room/leave")
+async def leave_room(req: RoomLeave):
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        await conn.execute("UPDATE users SET room_code = NULL WHERE tg_id = $1", req.tg_id)
+    return {"ok": True}
 
 @app.post("/api/member/add")
 async def add_member(req: MemberAdd):
@@ -228,7 +235,6 @@ async def delete_grocery(item_id: int):
         await conn.execute("DELETE FROM grocery_items WHERE id = $1", item_id)
     return {"ok": True}
 
-# Navbatni pastga surish (+1)
 @app.post("/api/shift")
 async def shift_rotation(req: ShiftReq):
     col_map = {
@@ -244,7 +250,6 @@ async def shift_rotation(req: ShiftReq):
         await conn.execute(f"UPDATE rooms SET {col} = {col} + 1 WHERE code = $1", req.room_code)
     return {"ok": True}
 
-# Anonim shikoyat yuborish
 @app.post("/api/complaint")
 async def send_complaint(req: ComplaintReq):
     pool = await get_pool()
