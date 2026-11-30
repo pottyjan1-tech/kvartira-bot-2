@@ -6,7 +6,8 @@ pool = None
 async def init_db():
     global pool
     db_url = os.getenv("DATABASE_URL")
-    pool = await asyncpg.create_pool(dsn=db_url, min_size=1, max_size=5)
+    # min_size=0 Neon bazasi bo'sh paytda dam olishi va oylik limitni tejashi uchun
+    pool = await asyncpg.create_pool(dsn=db_url, min_size=0, max_size=5)
     async with pool.acquire() as conn:
         await conn.execute("""
             CREATE TABLE IF NOT EXISTS rooms (
@@ -16,9 +17,17 @@ async def init_db():
                 cooking_offset INT DEFAULT 0,
                 grocery_offset INT DEFAULT 0,
                 cleaning_offset INT DEFAULT 0,
+                last_cooking_date DATE,
+                last_grocery_monday DATE,
+                last_cleaning_monday DATE,
                 created_at TIMESTAMP DEFAULT NOW()
             );
         """)
+        # Eski bazalar uchun yangi sana ustunlarini xavfsiz qo'shish
+        await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS last_cooking_date DATE;")
+        await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS last_grocery_monday DATE;")
+        await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS last_cleaning_monday DATE;")
+
         await conn.execute("""
             CREATE TABLE IF NOT EXISTS users (
                 tg_id BIGINT PRIMARY KEY,
@@ -41,7 +50,6 @@ async def init_db():
                 points INT DEFAULT 0
             );
         """)
-        # Eski bazalar uchun yangi ustunlarni xavfsiz qo'shish
         await conn.execute("ALTER TABLE members ADD COLUMN IF NOT EXISTS points INT DEFAULT 0;")
         await conn.execute("ALTER TABLE members ADD COLUMN IF NOT EXISTS cooking_pos INT DEFAULT 0;")
         await conn.execute("ALTER TABLE members ADD COLUMN IF NOT EXISTS grocery_pos INT DEFAULT 0;")

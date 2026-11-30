@@ -33,14 +33,14 @@ async def cmd_start(message: types.Message):
 
     kb = InlineKeyboardMarkup(inline_keyboard=[[
         InlineKeyboardButton(
-            text="🏠 Kvartira 3.1 ni ochish",
+            text="🏠 Kvartira 3.2 ni ochish",
             web_app=WebAppInfo(url=WEBAPP_URL)
         )
     ]])
     await message.answer(
         f"Salom, <b>{message.from_user.first_name}</b>! 👋\n\n"
-        "<b>Kvartira Bot 3.1</b> — talabalar va do‘stlar uchun aqlli boshqaruv tizimi.\n\n"
-        "✨ Ovqat, haftalik produkta va uborka navbatlari\n"
+        "<b>Kvartira Bot 3.2</b> — talabalar va do‘stlar uchun aqlli boshqaruv tizimi.\n\n"
+        "✨ Ovqat (kunlik), produkta va uborka (haftalik) avtomatik navbatlari\n"
         "🔀 Har bir vazifa uchun alohida ketma-ketlik\n"
         "🏆 Ball va reyting podiumi\n"
         "🕵️‍♂️ Anonim fikr va takliflar\n\n"
@@ -70,7 +70,7 @@ async def serve_app():
 @app.get("/ping")
 async def ping():
     now_uz = datetime.now(UZ_TZ).strftime("%Y-%m-%d %H:%M:%S")
-    return {"status": "alive", "bot": "Kvartira 3.1", "uz_time": now_uz}
+    return {"status": "alive", "bot": "Kvartira 3.2", "uz_time": now_uz}
 
 # --- MODELLAR ---
 class RoomCreate(BaseModel):
@@ -129,11 +129,78 @@ class ComplaintReq(BaseModel):
     room_code: str
     text: str
 
+# --- AVTOMATIK KUNLIK / HAFTALIK NAVBATNI TEKSHIRISH ---
+async def sync_auto_rotations(conn, room):
+    today = datetime.now(UZ_TZ).date()
+    current_monday = today - timedelta(days=today.weekday())
+
+    c_off = room["cooking_offset"]
+    g_off = room["grocery_offset"]
+    cl_off = room["cleaning_offset"]
+
+    last_c = room["last_cooking_date"]
+    last_g = room["last_grocery_monday"]
+    last_cl = room["last_cleaning_monday"]
+
+    changed = False
+
+    # 1. Ovqat: kun tugab yangi kun boshlanganda avtomatik keyingi odamga o'tadi
+    if last_c is None:
+        last_c = today
+        changed = True
+    elif today > last_c:
+        c_off += (today - last_c).days
+        last_c = today
+        changed = True
+
+    # 2. Produkta: hafta tugab yangi hafta (dushanba) boshlanganda keyingi odamga o'tadi
+    if last_g is None:
+        last_g = current_monday
+        changed = True
+    elif current_monday > last_g:
+        weeks_passed = (current_monday - last_g).days // 7
+        if weeks_passed > 0:
+            g_off += weeks_passed
+            last_g = current_monday
+            changed = True
+
+    # 3. Uborka: hafta tugab yangi hafta (dushanba) boshlanganda keyingi ishga o'tadi
+    if last_cl is None:
+        last_cl = current_monday
+        changed = True
+    elif current_monday > last_cl:
+        weeks_passed = (current_monday - last_cl).days // 7
+        if weeks_passed > 0:
+            cl_off += weeks_passed
+            last_cl = current_monday
+            changed = True
+
+    if changed:
+        await conn.execute(
+            """
+            UPDATE rooms
+            SET cooking_offset = $1,
+                grocery_offset = $2,
+                cleaning_offset = $3,
+                last_cooking_date = $4,
+                last_grocery_monday = $5,
+                last_cleaning_monday = $6
+            WHERE code = $7
+            """,
+            c_off, g_off, cl_off, last_c, last_g, last_cl, room["code"]
+        )
+        room = await conn.fetchrow("SELECT * FROM rooms WHERE code = $1", room["code"])
+
+    return room
+
 # --- YORDAMCHI FUNKSIYA ---
 async def build_room_data(conn, code: str, tg_id: int):
     room = await conn.fetchrow("SELECT * FROM rooms WHERE code = $1", code)
     if not room:
         return {"has_room": False}
+
+    # Avtomatik kun/hafta almashishini tekshiramiz
+    room = await sync_auto_rotations(conn, room)
 
     members = await conn.fetch("SELECT * FROM members WHERE room_code = $1 ORDER BY position, id", code)
     cleaning_tasks = await conn.fetch("SELECT * FROM cleaning_tasks WHERE room_code = $1 ORDER BY position, id", code)
@@ -165,7 +232,6 @@ async def build_room_data(conn, code: str, tg_id: int):
 
     leaderboard = sorted(m_list, key=lambda x: (x.get("points") or 0, -x["id"]), reverse=True)
 
-    # Har bir vazifa uchun ALOHIDA tartiblangan ro'yxatlar
     cooking_base = sorted(m_list, key=lambda x: (x.get("cooking_pos") or 0, x["id"]))
     grocery_base = sorted(m_list, key=lambda x: (x.get("grocery_pos") or 0, x["id"]))
     cleaning_base = sorted(m_list, key=lambda x: (x.get("cleaning_pos") or 0, x["id"]))
@@ -184,7 +250,6 @@ async def build_room_data(conn, code: str, tg_id: int):
     today_grocery = grocery_queue[0] if grocery_queue else None
     next_grocery = grocery_queue[1] if len(grocery_queue) > 1 else None
 
-    # Uborka taqsimoti (cleaning_base tartibida pastga suriladi)
     cleaning_schedule = []
     if cleaning_base and c_list:
         for i, m in enumerate(cleaning_base):
@@ -197,7 +262,11 @@ async def build_room_data(conn, code: str, tg_id: int):
 
     return {
         "has_room": True,
-        "room": dict(room),
+        "room": {
+            "code": room["code"],
+            "name": room["name"],
+            "admin_tg_id": room["admin_tg_id"]
+        },
         "members": m_list,
         "leaderboard": leaderboard,
         "cleaning_tasks": c_list,
@@ -230,11 +299,16 @@ async def create_room(req: RoomCreate):
     if not name:
         raise HTTPException(status_code=400, detail="Kvartira nomini kiriting!")
     code = "KV-" + "".join(random.choices(string.digits, k=4))
+    today = datetime.now(UZ_TZ).date()
+    current_monday = today - timedelta(days=today.weekday())
     pool = await get_pool()
     async with pool.acquire() as conn:
         await conn.execute(
-            "INSERT INTO rooms (code, name, admin_tg_id) VALUES ($1, $2, $3)",
-            code, name, req.tg_id
+            """
+            INSERT INTO rooms (code, name, admin_tg_id, last_cooking_date, last_grocery_monday, last_cleaning_monday)
+            VALUES ($1, $2, $3, $4, $5, $6)
+            """,
+            code, name, req.tg_id, today, current_monday, current_monday
         )
         await conn.execute("""
             INSERT INTO users (tg_id, full_name, room_code) VALUES ($1, $2, $3)
@@ -292,7 +366,6 @@ async def delete_member(member_id: int):
         await conn.execute("DELETE FROM members WHERE id = $1", member_id)
     return {"ok": True}
 
-# HAR BIR VAZIFA UCHUN ALOHIDA NAVBAT KETMA-KETLIGINI O'ZGARTIRISH
 @app.post("/api/queue/move")
 async def move_queue(req: MoveQueueReq):
     col_map = {
@@ -318,7 +391,6 @@ async def move_queue(req: MoveQueueReq):
         if len(ids) < 2:
             return {"ok": True}
 
-        # Ovqat va Produkta uchun ko'rinib turgan tartibni olib, shu tartibda almashtiramiz
         if offset_col:
             off = room[offset_col] % len(ids)
             ids = ids[off:] + ids[:off]
@@ -417,6 +489,7 @@ async def clear_done_groceries(room_code: str):
         await conn.execute("DELETE FROM grocery_items WHERE room_code = $1 AND is_done = TRUE", room_code)
     return {"ok": True}
 
+# Qo'lda navbatni surish (tahrirlash uchun saqlab qolindi)
 @app.post("/api/shift")
 async def shift_rotation(req: ShiftReq):
     col_map = {
@@ -432,6 +505,7 @@ async def shift_rotation(req: ShiftReq):
         await conn.execute(f"UPDATE rooms SET {col} = {col} + 1 WHERE code = $1", req.room_code)
     return {"ok": True}
 
+# BAJARDIM -> Faqat ball qo'shadi va tarixga yozadi, navbatni o'tkazib yubormaydi!
 @app.post("/api/task/complete")
 async def complete_task(req: CompleteTaskReq):
     pool = await get_pool()
@@ -448,10 +522,6 @@ async def complete_task(req: CompleteTaskReq):
             "VALUES ($1, $2, $3, $4, $5, $6)",
             req.room_code, req.member_id, member["name"], req.category, req.task_title, req.points
         )
-        if req.category == "cooking":
-            await conn.execute("UPDATE rooms SET cooking_offset = cooking_offset + 1 WHERE code = $1", req.room_code)
-        elif req.category == "grocery":
-            await conn.execute("UPDATE rooms SET grocery_offset = grocery_offset + 1 WHERE code = $1", req.room_code)
     return {"ok": True}
 
 @app.post("/api/admin/data")
