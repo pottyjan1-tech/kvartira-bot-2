@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { background-color: #0f172a; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding-bottom: 85px; }
-    .glass { background: rgba(30, 41, 59, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
+    .glass { background: rgba(30, 41, 59, 0.78); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.08); }
   </style>
 </head>
 <body class="min-h-screen">
@@ -20,11 +20,12 @@
     </div>
   </div>
 
+  <!-- KIRISH EKRANI -->
   <div id="auth-screen" class="hidden p-5 max-w-md mx-auto mt-10">
     <div class="text-center mb-8">
       <div class="text-5xl mb-3">🏠</div>
       <h1 class="text-2xl font-bold text-white">Kvartira 2.0</h1>
-      <p class="text-slate-400 text-sm mt-1">Talabalar uchun aqlli navbat va boshqaruv</p>
+      <p class="text-slate-400 text-sm mt-1">Talabalar uchun aqlli navbat, reyting va boshqaruv</p>
     </div>
 
     <div class="glass rounded-2xl p-5 mb-5">
@@ -40,6 +41,7 @@
     </div>
   </div>
 
+  <!-- ASOSIY ILOVA -->
   <div id="main-screen" class="hidden max-w-md mx-auto p-4">
     <div class="flex justify-between items-center mb-5">
       <div>
@@ -49,17 +51,28 @@
       <span id="today-date" class="text-xs bg-slate-800 px-3 py-1.5 rounded-full text-slate-300"></span>
     </div>
 
+    <!-- 1. BUGUN TABI -->
     <div id="tab-today" class="tab-content space-y-4">
       <div class="grid grid-cols-2 gap-3">
-        <div class="glass rounded-2xl p-4">
-          <p class="text-xs text-slate-400 mb-2">🍳 Ovqat navbati</p>
-          <div id="today-cooking-box" class="flex items-center gap-2"></div>
-          <button onclick="shift('cooking')" class="mt-3 w-full text-xs bg-slate-800 hover:bg-slate-700 py-1.5 rounded-lg text-indigo-300">Keyingisi ↓</button>
+        <div class="glass rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <p class="text-xs text-slate-400 mb-2">🍳 Ovqat navbati</p>
+            <div id="today-cooking-box" class="flex items-center gap-2 mb-3"></div>
+          </div>
+          <div class="space-y-1.5">
+            <button onclick="completeToday('cooking')" class="w-full text-xs bg-emerald-600 hover:bg-emerald-500 py-1.5 rounded-lg text-white font-semibold">✅ Bajardim (+10)</button>
+            <button onclick="shift('cooking')" class="w-full text-xs bg-slate-800 hover:bg-slate-700 py-1.5 rounded-lg text-indigo-300">Keyingisi ↓</button>
+          </div>
         </div>
-        <div class="glass rounded-2xl p-4">
-          <p class="text-xs text-slate-400 mb-2">🛒 Produkta navbati</p>
-          <div id="today-grocery-box" class="flex items-center gap-2"></div>
-          <button onclick="shift('grocery')" class="mt-3 w-full text-xs bg-slate-800 hover:bg-slate-700 py-1.5 rounded-lg text-emerald-300">Keyingisi ↓</button>
+        <div class="glass rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <p class="text-xs text-slate-400 mb-2">🛒 Produkta navbati</p>
+            <div id="today-grocery-box" class="flex items-center gap-2 mb-3"></div>
+          </div>
+          <div class="space-y-1.5">
+            <button onclick="completeToday('grocery')" class="w-full text-xs bg-emerald-600 hover:bg-emerald-500 py-1.5 rounded-lg text-white font-semibold">✅ Bajardim (+10)</button>
+            <button onclick="shift('grocery')" class="w-full text-xs bg-slate-800 hover:bg-slate-700 py-1.5 rounded-lg text-emerald-300">Keyingisi ↓</button>
+          </div>
         </div>
       </div>
 
@@ -72,6 +85,21 @@
       </div>
     </div>
 
+    <!-- 2. REYTING TABI -->
+    <div id="tab-rating" class="tab-content hidden space-y-4">
+      <div class="glass rounded-2xl p-4">
+        <h2 class="font-semibold text-amber-400 mb-1">🏆 Kvartira Reytingi</h2>
+        <p class="text-xs text-slate-400 mb-4">Vazifalarni bajaring va eng faol talabalar qatorida bo‘ling!</p>
+        <div id="leaderboard-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="glass rounded-2xl p-4">
+        <h2 class="font-semibold text-indigo-400 mb-3">🕒 Oxirgi bajarilgan ishlar</h2>
+        <div id="recent-logs-list" class="space-y-2 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- 3. RO'YXATLAR TABI -->
     <div id="tab-lists" class="tab-content hidden space-y-5">
       <div class="glass rounded-2xl p-4">
         <h2 class="font-semibold mb-3 text-emerald-400">🛒 Produkta ro‘yxati</h2>
@@ -90,21 +118,17 @@
         </div>
         <div id="cleaning-tasks-list" class="space-y-2"></div>
       </div>
-    </div>
 
-    <div id="tab-members" class="tab-content hidden space-y-4">
       <div class="glass rounded-2xl p-4">
-        <h2 class="font-semibold mb-3 text-indigo-400">➕ Yangi a’zo qo‘shish</h2>
-        <input id="new-member-name" type="text" placeholder="Ismi (masalan: Nurbek)" class="w-full bg-slate-800 rounded-xl px-3 py-2.5 text-sm text-white mb-2">
-        <input id="new-member-photo" type="text" placeholder="Rasm havolasi (ixtiyoriy URL)" class="w-full bg-slate-800 rounded-xl px-3 py-2.5 text-sm text-white mb-3">
-        <button onclick="addMember()" class="w-full bg-indigo-600 py-2.5 rounded-xl text-sm font-semibold">Qo‘shish</button>
-      </div>
-      <div class="glass rounded-2xl p-4">
-        <h2 class="font-semibold mb-3">👥 Kvartira a’zolari</h2>
-        <div id="members-list" class="space-y-2.5"></div>
+        <h2 class="font-semibold mb-3 text-indigo-400">👥 A’zolarni boshqarish</h2>
+        <input id="new-member-name" type="text" placeholder="Ismi (masalan: Nurbek)" class="w-full bg-slate-800 rounded-xl px-3 py-2 text-sm text-white mb-2">
+        <input id="new-member-photo" type="text" placeholder="Rasm havolasi (ixtiyoriy URL)" class="w-full bg-slate-800 rounded-xl px-3 py-2 text-sm text-white mb-2.5">
+        <button onclick="addMember()" class="w-full bg-indigo-600 py-2 rounded-xl text-sm font-semibold mb-3">➕ A’zo qo‘shish</button>
+        <div id="members-list" class="space-y-2"></div>
       </div>
     </div>
 
+    <!-- 4. BOSHQA (SHIKOYAT, PAROLLI ADMIN, BOT HAQIDA) -->
     <div id="tab-more" class="tab-content hidden space-y-4">
       <div class="glass rounded-2xl p-4">
         <h2 class="font-semibold mb-2 text-rose-400">🕵️‍♂️ Anonim shikoyat / taklif</h2>
@@ -113,30 +137,95 @@
         <button onclick="sendComplaint()" class="w-full bg-rose-600 py-2.5 rounded-xl text-sm font-semibold">Anonim yuborish</button>
       </div>
 
-      <div id="admin-panel" class="hidden glass rounded-2xl p-4 border-indigo-500/40">
+      <!-- HAMMAGA KO'RINADIGAN, PAROLLI ADMIN PANEL -->
+      <div class="glass rounded-2xl p-4 border border-indigo-500/30">
         <h2 class="font-semibold mb-2 text-indigo-400">🛡 Admin Panel</h2>
-        <p class="text-xs text-slate-400 mb-3">Botga ulangan foydalanuvchilar soni: <span id="admin-user-count" class="text-white font-bold">0</span></p>
-        <div id="admin-users-list" class="space-y-1.5 text-xs text-slate-300"></div>
+        <div id="admin-lock-box">
+          <p class="text-xs text-slate-400 mb-3">Boshqaruv va tahlil paneliga kirish uchun admin parolini kiriting:</p>
+          <div class="flex gap-2">
+            <input id="admin-pass-input" type="password" placeholder="Parol..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+            <button onclick="unlockAdmin()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-xl text-sm font-semibold">Kirish 🔓</button>
+          </div>
+        </div>
+        <div id="admin-content-box" class="hidden space-y-3 mt-2">
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="bg-slate-800/80 p-2.5 rounded-xl">
+              <p class="text-xs text-slate-400">Ulanganlar</p>
+              <p id="admin-user-count" class="text-lg font-bold text-white">0</p>
+            </div>
+            <div class="bg-slate-800/80 p-2.5 rounded-xl">
+              <p class="text-xs text-slate-400">Bajarilgan ishlar</p>
+              <p id="admin-task-count" class="text-lg font-bold text-emerald-400">0</p>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 mb-1.5">👥 Foydalanuvchilar:</p>
+            <div id="admin-users-list" class="space-y-1.5 text-xs text-slate-300 max-h-36 overflow-y-auto"></div>
+          </div>
+          <button onclick="resetPoints()" class="w-full bg-amber-600/20 border border-amber-500/40 text-amber-300 py-2 rounded-xl text-xs font-semibold">🔄 Reyting ballarini nolga tushirish</button>
+        </div>
       </div>
 
+      <!-- KVARTIRADAN CHIQISH -->
       <div class="glass rounded-2xl p-4">
         <h2 class="font-semibold mb-2 text-amber-400">🔄 Kvartirani almashtirish</h2>
         <p class="text-xs text-slate-400 mb-3">Hozirgi kvartiradan chiqib, boshqa kod orqali qo‘shilish yoki yangi kvartira ochish.</p>
         <button onclick="leaveRoom()" class="w-full bg-slate-800 hover:bg-rose-600/80 border border-rose-500/40 text-rose-300 hover:text-white py-2.5 rounded-xl text-sm font-semibold transition">🚪 Kvartiradan chiqish</button>
       </div>
 
-      <div class="glass rounded-2xl p-4 text-center">
-        <p class="text-sm font-semibold text-white">Kvartira Bot 2.0</p>
-        <p class="text-xs text-slate-400 mt-1">Yaratuvchi: <a href="https://t.me/Abdullayev24" class="text-indigo-400 font-semibold">@Abdullayev24</a></p>
+      <!-- BOYITILGAN BOT HAQIDA BO'LIMI -->
+      <div class="glass rounded-2xl p-5 border border-slate-700/60">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-xl shadow-lg">🏠</div>
+            <div>
+              <h2 class="font-bold text-white text-base">Kvartira Bot 2.0</h2>
+              <p class="text-xs text-indigo-300">Talabalar uchun aqlli yordamchi</p>
+            </div>
+          </div>
+          <span class="text-[11px] bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-full font-mono">v2.3</span>
+        </div>
+
+        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+          Kvartirada yashaydigan talabalar va do‘stlar o‘rtasida tartib-intizom, adolatli navbat va qulay boshqaruvni ta’minlash uchun maxsus ishlab chiqilgan Telegram Mini App.
+        </p>
+
+        <div class="grid grid-cols-2 gap-2 text-xs mb-4">
+          <div class="bg-slate-800/70 p-2.5 rounded-xl">
+            <span class="text-emerald-400 font-semibold">⚡ Adolatli navbat</span>
+            <p class="text-[11px] text-slate-400 mt-0.5">Tepadan pastga aniq tartibda almashadi</p>
+          </div>
+          <div class="bg-slate-800/70 p-2.5 rounded-xl">
+            <span class="text-amber-400 font-semibold">🏆 Reyting tizimi</span>
+            <p class="text-[11px] text-slate-400 mt-0.5">Har bir bajarilgan ish uchun ball yig‘iladi</p>
+          </div>
+          <div class="bg-slate-800/70 p-2.5 rounded-xl">
+            <span class="text-rose-400 font-semibold">🕵️‍♂️ Anonim fikr</span>
+            <p class="text-[11px] text-slate-400 mt-0.5">Shikoyat va takliflar sir saqlanadi</p>
+          </div>
+          <div class="bg-slate-800/70 p-2.5 rounded-xl">
+            <span class="text-indigo-400 font-semibold">🔑 Kodli kirish</span>
+            <p class="text-[11px] text-slate-400 mt-0.5">Har bir kvartira uchun alohida xona</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/70 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-slate-400">Loyiha yaratuvchisi:</p>
+            <p class="text-sm font-bold text-white">@Abdullayev24</p>
+          </div>
+          <a href="https://t.me/Abdullayev24" target="_blank" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">Bog‘lanish ✈️</a>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- PASTKI NAVIGATSIYA -->
   <nav id="bottom-nav" class="hidden fixed bottom-0 left-0 right-0 glass border-t border-slate-800 px-2 py-2.5 flex justify-around z-40">
-    <button onclick="switchTab('today')" class="nav-btn text-indigo-400 flex flex-col items-center text-xs"><span class="text-lg">🏠</span>Bugun</button>
-    <button onclick="switchTab('lists')" class="nav-btn text-slate-400 flex flex-col items-center text-xs"><span class="text-lg">📝</span>Ro‘yxat</button>
-    <button onclick="switchTab('members')" class="nav-btn text-slate-400 flex flex-col items-center text-xs"><span class="text-lg">👥</span>A’zolar</button>
-    <button onclick="switchTab('more')" class="nav-btn text-slate-400 flex flex-col items-center text-xs"><span class="text-lg">⚙️</span>Boshqa</button>
+    <button onclick="switchTab('today', this)" class="nav-btn text-indigo-400 flex flex-col items-center text-xs"><span class="text-lg">🏠</span>Bugun</button>
+    <button onclick="switchTab('rating', this)" class="nav-btn text-slate-400 flex flex-col items-center text-xs"><span class="text-lg">🏆</span>Reyting</button>
+    <button onclick="switchTab('lists', this)" class="nav-btn text-slate-400 flex flex-col items-center text-xs"><span class="text-lg">📝</span>Ro‘yxat</button>
+    <button onclick="switchTab('more', this)" class="nav-btn text-slate-400 flex flex-col items-center text-xs"><span class="text-lg">⚙️</span>Boshqa</button>
   </nav>
 
 <script>
@@ -144,6 +233,7 @@
   tg.expand();
   const user = tg.initDataUnsafe?.user || { id: 123456789, first_name: "Test" };
   let state = null;
+  let savedAdminPass = "";
 
   document.getElementById("today-date").innerText = new Date().toLocaleDateString("uz-UZ", { day: "numeric", month: "short" });
 
@@ -164,8 +254,8 @@
   }
 
   function avatarHtml(m) {
-    if (m.photo_url) return `<img src="${m.photo_url}" class="w-9 h-9 rounded-full object-cover border border-slate-600">`;
-    return `<div class="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-sm">${m.name[0].toUpperCase()}</div>`;
+    if (m.photo_url) return `<img src="${m.photo_url}" class="w-9 h-9 rounded-full object-cover border border-slate-600 shrink-0">`;
+    return `<div class="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-sm shrink-0">${m.name[0].toUpperCase()}</div>`;
   }
 
   function render() {
@@ -173,25 +263,53 @@
     document.getElementById("room-code-badge").innerText = state.room.code;
 
     document.getElementById("today-cooking-box").innerHTML = state.today_cooking
-      ? `${avatarHtml(state.today_cooking)}<span class="font-semibold text-sm">${state.today_cooking.name}</span>`
+      ? `${avatarHtml(state.today_cooking)}<span class="font-semibold text-sm truncate">${state.today_cooking.name}</span>`
       : `<span class="text-xs text-slate-500">A’zo yo‘q</span>`;
 
     document.getElementById("today-grocery-box").innerHTML = state.today_grocery
-      ? `${avatarHtml(state.today_grocery)}<span class="font-semibold text-sm">${state.today_grocery.name}</span>`
+      ? `${avatarHtml(state.today_grocery)}<span class="font-semibold text-sm truncate">${state.today_grocery.name}</span>`
       : `<span class="text-xs text-slate-500">A’zo yo‘q</span>`;
 
     document.getElementById("cleaning-schedule-list").innerHTML = state.cleaning_schedule.length
-      ? state.cleaning_schedule.map(item => `
-        <div class="flex items-center justify-between bg-slate-800/60 p-2.5 rounded-xl">
-          <div class="flex items-center gap-2.5">
+      ? state.cleaning_schedule.map((item, idx) => `
+        <div class="flex items-center justify-between bg-slate-800/60 p-2.5 rounded-xl gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
             ${avatarHtml(item.member)}
-            <div>
-              <p class="text-sm font-semibold">${item.member.name}</p>
-              <p class="text-xs text-slate-400">${item.task_num}. ${item.task}</p>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold truncate">${item.member.name}</p>
+              <p class="text-xs text-slate-400 truncate">${item.task_num}. ${item.task}</p>
             </div>
           </div>
+          <button onclick="completeCleaning(${idx})" class="shrink-0 bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs px-2.5 py-1.5 rounded-lg font-semibold">✅ +15</button>
         </div>`).join("")
       : `<p class="text-xs text-slate-500 text-center py-3">A’zolar va uborka ishlarini qo‘shing</p>`;
+
+    const medals = ["🥇", "🥈", "🥉"];
+    document.getElementById("leaderboard-list").innerHTML = state.leaderboard.length
+      ? state.leaderboard.map((m, idx) => `
+        <div class="flex items-center justify-between bg-slate-800/70 p-3 rounded-xl">
+          <div class="flex items-center gap-3">
+            <span class="text-lg w-6 text-center font-bold">${medals[idx] || (idx + 1)}</span>
+            ${avatarHtml(m)}
+            <span class="text-sm font-semibold">${m.name}</span>
+          </div>
+          <span class="bg-amber-500/20 text-amber-300 font-bold text-xs px-3 py-1 rounded-full">${m.points || 0} ball</span>
+        </div>`).join("")
+      : `<p class="text-xs text-slate-500 text-center py-3">Hozircha a’zolar yo‘q</p>`;
+
+    document.getElementById("recent-logs-list").innerHTML = state.recent_logs.length
+      ? state.recent_logs.map(l => `
+        <div class="flex justify-between items-center bg-slate-800/50 px-3 py-2 rounded-lg">
+          <div>
+            <span class="font-semibold text-white">${l.member_name}</span>
+            <span class="text-slate-400"> — ${l.task_title}</span>
+          </div>
+          <div class="text-right shrink-0 ml-2">
+            <span class="text-emerald-400 font-bold">+${l.points}</span>
+            <p class="text-[10px] text-slate-500">${l.time}</p>
+          </div>
+        </div>`).join("")
+      : `<p class="text-slate-500 text-center py-2">Hali bajarilgan vazifalar yo‘q</p>`;
 
     document.getElementById("grocery-list").innerHTML = state.groceries.map(g => `
       <div class="flex items-center justify-between bg-slate-800/60 px-3 py-2 rounded-xl">
@@ -213,23 +331,73 @@
         <div class="flex items-center gap-2.5">${avatarHtml(m)}<span class="text-sm font-medium">${m.name}</span></div>
         <button onclick="delMember(${m.id})" class="text-rose-400 text-xs px-2">O‘chirish</button>
       </div>`).join("");
+  }
 
-    if (state.is_admin) {
-      document.getElementById("admin-panel").classList.remove("hidden");
-      document.getElementById("admin-user-count").innerText = state.users.length;
-      document.getElementById("admin-users-list").innerHTML = state.users.map(u => `
-        <div class="bg-slate-800/60 px-3 py-2 rounded-lg flex justify-between">
-          <span>${u.full_name || "Noma’lum"}</span>
-          <span class="text-slate-500">${u.username ? "@"+u.username : u.tg_id}</span>
-        </div>`).join("");
-    } else {
-      document.getElementById("admin-panel").classList.add("hidden");
+  function switchTab(name, btn) {
+    document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+    document.getElementById("tab-" + name).classList.remove("hidden");
+    if (btn) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.replace("text-indigo-400", "text-slate-400"));
+      btn.classList.replace("text-slate-400", "text-indigo-400");
     }
   }
 
-  function switchTab(name) {
-    document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
-    document.getElementById("tab-" + name).classList.remove("hidden");
+  async function completeToday(category) {
+    const member = category === "cooking" ? state.today_cooking : state.today_grocery;
+    if (!member) return;
+    const title = category === "cooking" ? "Ovqat pishirish" : "Bozorlik / Produkta";
+    await fetch("/api/task/complete", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ room_code: state.room.code, member_id: member.id, category, task_title: title, points: 10 })
+    });
+    tg.showAlert(`${member.name} +10 ball oldi! Navbat keyingisiga o‘tdi.`);
+    loadData();
+  }
+
+  async function completeCleaning(idx) {
+    const item = state.cleaning_schedule[idx];
+    if (!item) return;
+    await fetch("/api/task/complete", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ room_code: state.room.code, member_id: item.member.id, category: "cleaning", task_title: "Uborka: " + item.task, points: 15 })
+    });
+    tg.showAlert("Barakalla! +15 ball qo‘shildi 🏆");
+    loadData();
+  }
+
+  async function unlockAdmin() {
+    const pass = document.getElementById("admin-pass-input").value.trim();
+    if (!pass) return;
+    const res = await fetch("/api/admin/data", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ room_code: state.room.code, password: pass })
+    });
+    if (!res.ok) return tg.showAlert("Parol noto‘g‘ri!");
+    savedAdminPass = pass;
+    const data = await res.json();
+    document.getElementById("admin-lock-box").classList.add("hidden");
+    document.getElementById("admin-content-box").classList.remove("hidden");
+    document.getElementById("admin-user-count").innerText = data.users.length;
+    document.getElementById("admin-task-count").innerText = data.total_tasks;
+    document.getElementById("admin-users-list").innerHTML = data.users.map(u => `
+      <div class="bg-slate-800/60 px-3 py-2 rounded-lg flex justify-between">
+        <span>${u.full_name || "Noma’lum"}</span>
+        <span class="text-slate-500">${u.username ? "@"+u.username : u.tg_id}</span>
+      </div>`).join("");
+  }
+
+  async function resetPoints() {
+    if (!confirm("Barcha reyting ballarini 0 ga tushirmoqchimisiz?")) return;
+    await fetch("/api/admin/reset_points", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ room_code: state.room.code, password: savedAdminPass })
+    });
+    tg.showAlert("Reyting yangilandi!");
+    loadData();
   }
 
   async function createRoom() {
@@ -237,7 +405,6 @@
     if (!name) return;
     await fetch("/api/room/create", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ name, tg_id: user.id, full_name: user.first_name }) });
     document.getElementById("create-name").value = "";
-    switchTab("today");
     loadData();
   }
 
@@ -247,17 +414,12 @@
     const res = await fetch("/api/room/join", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ code, tg_id: user.id, full_name: user.first_name }) });
     if (!res.ok) return tg.showAlert("Kod noto‘g‘ri!");
     document.getElementById("join-code").value = "";
-    switchTab("today");
     loadData();
   }
 
   async function leaveRoom() {
     if (!confirm("Rostdan ham bu kvartiradan chiqmoqchimisiz?")) return;
-    await fetch("/api/room/leave", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ tg_id: user.id })
-    });
+    await fetch("/api/room/leave", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ tg_id: user.id }) });
     loadData();
   }
 
