@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kvartira 3.1</title>
+  <title>Kvartira 3.2</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,7 +78,7 @@
   <div id="loader" class="fixed inset-0 flex items-center justify-center bg-[#090d16] z-40">
     <div class="text-center">
       <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-2xl mx-auto mb-3 shadow-lg shadow-indigo-500/30 animate-bounce">🏠</div>
-      <p class="text-sm font-bold text-white">Kvartira 3.1</p>
+      <p class="text-sm font-bold text-white">Kvartira 3.2</p>
       <p class="text-xs text-slate-400 mt-1">Ma’lumotlar yuklanmoqda...</p>
     </div>
   </div>
@@ -87,7 +87,7 @@
   <div id="auth-screen" class="hidden p-5 max-w-md mx-auto pt-10 fade-in">
     <div class="text-center mb-8">
       <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-indigo-500 via-purple-500 to-emerald-500 flex items-center justify-center text-3xl mx-auto mb-4 shadow-xl shadow-indigo-500/25">🏠</div>
-      <h1 class="text-2xl font-extrabold text-white tracking-tight">Kvartira 3.1</h1>
+      <h1 class="text-2xl font-extrabold text-white tracking-tight">Kvartira 3.2</h1>
       <p class="text-slate-400 text-xs mt-1.5">Talabalar uchun aqlli navbat, reyting va boshqaruv</p>
     </div>
 
@@ -381,11 +381,11 @@
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-emerald-500 flex items-center justify-center text-xl shadow-lg">🏠</div>
             <div>
-              <h2 class="font-extrabold text-white text-base">Kvartira Bot 3.1</h2>
+              <h2 class="font-extrabold text-white text-base">Kvartira Bot 3.2</h2>
               <p class="text-[11px] text-indigo-300 font-medium">Talabalar uchun aqlli yordamchi</p>
             </div>
           </div>
-          <span class="text-[11px] bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-full font-mono font-bold">v3.1</span>
+          <span class="text-[11px] bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-full font-mono font-bold">v3.2</span>
         </div>
 
         <p class="text-xs text-slate-300 leading-relaxed mb-4">
@@ -898,7 +898,7 @@
       body: JSON.stringify({ room_code: state.room.code, member_id: member.id, category, task_title: title, points: 10 })
     });
     btn.disabled = false;
-    if (res) { showToast(`${member.name} +10 ball oldi!`, "🏆"); loadData(); }
+    if (res) { const when = category === "cooking" ? "kun tugagach" : "hafta tugagach"; showToast(`${member.name} +10 ball! Navbat ${when} o‘tadi`, "🏆"); loadData(); }
   }
 
   async function completeCleaning(idx, btn) {
