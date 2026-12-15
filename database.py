@@ -14,19 +14,26 @@ async def init_db():
                 code TEXT PRIMARY KEY,
                 name TEXT NOT NULL,
                 admin_tg_id BIGINT NOT NULL,
+                boss_tg_id BIGINT,
                 cooking_offset INT DEFAULT 0,
                 grocery_offset INT DEFAULT 0,
                 cleaning_offset INT DEFAULT 0,
+                cooking_days TEXT DEFAULT '0,1,2,3,4,5',
+                cleaning_days TEXT DEFAULT '1',
                 last_cooking_date DATE,
                 last_grocery_monday DATE,
                 last_cleaning_monday DATE,
                 created_at TIMESTAMP DEFAULT NOW()
             );
         """)
-        # Eski bazalar uchun yangi sana ustunlarini xavfsiz qo'shish
+        # Eski bazalar uchun yangi ustunlarni xavfsiz qo'shish
         await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS last_cooking_date DATE;")
         await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS last_grocery_monday DATE;")
         await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS last_cleaning_monday DATE;")
+        await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS boss_tg_id BIGINT;")
+        await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS cooking_days TEXT DEFAULT '0,1,2,3,4,5';")
+        await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS cleaning_days TEXT DEFAULT '1';")
+        await conn.execute("UPDATE rooms SET boss_tg_id = admin_tg_id WHERE boss_tg_id IS NULL;")
 
         await conn.execute("""
             CREATE TABLE IF NOT EXISTS users (
@@ -47,13 +54,15 @@ async def init_db():
                 cooking_pos INT DEFAULT 0,
                 grocery_pos INT DEFAULT 0,
                 cleaning_pos INT DEFAULT 0,
-                points INT DEFAULT 0
+                points INT DEFAULT 0,
+                status TEXT DEFAULT 'in_apt'
             );
         """)
         await conn.execute("ALTER TABLE members ADD COLUMN IF NOT EXISTS points INT DEFAULT 0;")
         await conn.execute("ALTER TABLE members ADD COLUMN IF NOT EXISTS cooking_pos INT DEFAULT 0;")
         await conn.execute("ALTER TABLE members ADD COLUMN IF NOT EXISTS grocery_pos INT DEFAULT 0;")
         await conn.execute("ALTER TABLE members ADD COLUMN IF NOT EXISTS cleaning_pos INT DEFAULT 0;")
+        await conn.execute("ALTER TABLE members ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'in_apt';")
 
         await conn.execute("""
             CREATE TABLE IF NOT EXISTS cleaning_tasks (
