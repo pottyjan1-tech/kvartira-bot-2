@@ -1,1170 +1,1337 @@
 <!DOCTYPE html>
-<html lang="uz" class="dark">
+<html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kvartira 3.3</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    body {
-      background-color: #090d16;
-      color: #f8fafc;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 92px;
-      overflow-x: hidden;
-    }
-    .bg-ambient {
-      position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background:
-        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.16), transparent 42%),
-        radial-gradient(circle at 88% 22%, rgba(16, 185, 129, 0.12), transparent 38%),
-        radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.12), transparent 45%);
-    }
-    .card {
-      background: linear-gradient(180deg, rgba(24, 33, 52, 0.92) 0%, rgba(15, 23, 42, 0.92) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
-    }
-    .card-cooking {
-      background: linear-gradient(145deg, rgba(245, 158, 11, 0.16) 0%, rgba(17, 24, 39, 0.95) 65%);
-      border: 1px solid rgba(245, 158, 11, 0.25);
-    }
-    .card-grocery {
-      background: linear-gradient(145deg, rgba(16, 185, 129, 0.16) 0%, rgba(17, 24, 39, 0.95) 65%);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-    }
-    .card-cleaning {
-      background: linear-gradient(145deg, rgba(139, 92, 246, 0.14) 0%, rgba(17, 24, 39, 0.95) 65%);
-      border: 1px solid rgba(139, 92, 246, 0.22);
-    }
-    .nav-glass {
-      background: rgba(13, 19, 33, 0.88);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .btn-tap:active { transform: scale(0.95); }
-    .fade-in { animation: fadeIn 0.22s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    #toast { transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kvartira 4.0</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070913;
+    --bg2: #0f1326;
+    --card: rgba(20, 25, 48, 0.72);
+    --card-solid: #141930;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-hi: rgba(129, 140, 248, 0.35);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #6366f1;
+    --primary-g: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    --emerald: #10b981;
+    --emerald-g: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    --amber: #f59e0b;
+    --amber-g: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+    --rose: #f43f5e;
+    --rose-g: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+    --cyan: #06b6d4;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-bottom: 92px;
+  }
+  /* Ambient background glow */
+  .bg-glow {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.18), transparent 40%),
+      radial-gradient(circle at 88% 20%, rgba(16, 185, 129, 0.14), transparent 38%),
+      radial-gradient(circle at 50% 85%, rgba(139, 92, 246, 0.12), transparent 45%);
+  }
+  .container { max-width: 520px; margin: 0 auto; padding: 14px 14px 24px; }
+
+  /* Glass Card */
+  .card {
+    background: var(--card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; gap: 8px;
+  }
+
+  /* Header */
+  .top-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; gap: 10px;
+  }
+  .room-brand { display: flex; flex-direction: column; gap: 3px; }
+  .room-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .room-name { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
+  .code-pill {
+    background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(129, 140, 248, 0.4);
+    color: #c7d2fe; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .boss-pill {
+    background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.4);
+    color: #fcd34d; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  }
+  .date-sub { font-size: 12px; color: var(--muted); }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 14px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 17px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+
+  /* Metrics strip */
+  .metrics-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px;
+  }
+  .metric-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 10px 6px; text-align: center;
+  }
+  .metric-val { font-size: 18px; font-weight: 800; margin-top: 2px; }
+  .metric-lbl { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+  /* Duty cards (Ovqat & Produkta) */
+  .duty-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .duty-card {
+    border-radius: 20px; padding: 14px; position: relative; overflow: hidden;
+    border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .duty-card.cook {
+    background: linear-gradient(160deg, rgba(245, 158, 11, 0.16) 0%, rgba(20, 25, 48, 0.85) 75%);
+    border-color: rgba(245, 158, 11, 0.28);
+  }
+  .duty-card.groc {
+    background: linear-gradient(160deg, rgba(16, 185, 129, 0.16) 0%, rgba(20, 25, 48, 0.85) 75%);
+    border-color: rgba(16, 185, 129, 0.28);
+  }
+  .duty-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .duty-tag { font-size: 13px; font-weight: 800; }
+  .pts-badge {
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .duty-sub { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .person-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; cursor: pointer; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 12px; font-weight: 800; font-size: 15px;
+    display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0;
+    background-size: cover; background-position: center; border: 1px solid rgba(255,255,255,0.15);
+  }
+  .avatar.lg { width: 54px; height: 54px; border-radius: 16px; font-size: 22px; }
+  .person-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .next-lbl { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+
+  /* Buttons */
+  .btn {
+    width: 100%; border: none; border-radius: 12px; padding: 10px 12px;
+    font-family: inherit; font-size: 13px; font-weight: 700; color: #fff;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 0.12s, opacity 0.15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--primary-g); }
+  .btn-amber { background: var(--amber-g); }
+  .btn-emerald { background: var(--emerald-g); }
+  .btn-rose { background: var(--rose-g); }
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: var(--text);
+  }
+  .btn-done {
+    background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7;
+  }
+  .btn-sm { padding: 7px 11px; font-size: 12px; width: auto; border-radius: 10px; }
+  .btn-xs { padding: 5px 9px; font-size: 11px; width: auto; border-radius: 8px; }
+  .mt-8 { margin-top: 8px; }
+
+  /* List rows */
+  .list-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .list-item:last-child { margin-bottom: 0; }
+  .list-main { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .list-text { min-width: 0; flex: 1; }
+  .list-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+  /* Status Pills */
+  .status-pill {
+    font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    cursor: pointer; border: 1px solid transparent; white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .status-pill.in_apt {
+    background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #34d399;
+  }
+  .status-pill.at_home {
+    background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24;
+  }
+
+  /* Segmented control */
+  .seg-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+    padding: 5px; border-radius: 16px; margin-bottom: 14px;
+  }
+  .seg-tabs.two { grid-template-columns: 1fr 1fr; }
+  .seg-btn {
+    border: none; background: transparent; color: var(--muted); font-family: inherit;
+    font-size: 12.5px; font-weight: 700; padding: 9px 6px; border-radius: 12px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .seg-btn.active { background: var(--primary-g); color: #fff; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35); }
+
+  /* Inputs */
+  .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  input[type="text"], input[type="password"], textarea, select {
+    width: 100%; background: rgba(7, 9, 19, 0.7); border: 1px solid var(--border);
+    border-radius: 12px; padding: 11px 13px; color: var(--text); font-family: inherit; font-size: 13.5px;
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+
+  /* Weekday chips */
+  .day-chips { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 8px 0 10px; }
+  .day-chip {
+    padding: 8px 2px; border-radius: 10px; text-align: center; font-size: 11px; font-weight: 700;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--muted);
+    cursor: pointer; user-select: none;
+  }
+  .day-chip.on { background: var(--primary-g); color: #fff; border-color: transparent; }
+  .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+
+  /* Podium */
+  .podium {
+    display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 8px;
+    margin: 14px 0 18px; text-align: center;
+  }
+  .podium-col { display: flex; flex-direction: column; align-items: center; }
+  .podium-stand {
+    width: 100%; border-radius: 14px 14px 6px 6px; padding: 10px 4px; margin-top: 8px;
+    border: 1px solid var(--border);
+  }
+  .podium-1 .podium-stand { height: 92px; background: linear-gradient(180deg, rgba(245,158,11,0.28), rgba(20,25,48,0.8)); border-color: rgba(245,158,11,0.5); }
+  .podium-2 .podium-stand { height: 72px; background: linear-gradient(180deg, rgba(148,163,184,0.22), rgba(20,25,48,0.8)); border-color: rgba(148,163,184,0.4); }
+  .podium-3 .podium-stand { height: 60px; background: linear-gradient(180deg, rgba(234,88,12,0.22), rgba(20,25,48,0.8)); border-color: rgba(234,88,12,0.4); }
+
+  /* Progress bars for stats */
+  .bar-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.07); overflow: hidden; margin-top: 6px; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--primary-g); transition: width 0.4s ease; }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    background: rgba(11, 15, 32, 0.92); backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  }
+  .nav-item {
+    border: none; background: transparent; color: var(--muted); font-family: inherit;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 10.5px; font-weight: 700; cursor: pointer; padding: 4px 0;
+  }
+  .nav-item span.ico { font-size: 19px; transition: transform 0.15s; }
+  .nav-item.active { color: #a5b4fc; }
+  .nav-item.active span.ico { transform: translateY(-2px); }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-width: 520px; background: #11162b; border: 1px solid var(--border-hi);
+    border-radius: 24px 24px 0 0; padding: 18px 16px 28px; max-height: 88vh; overflow-y: auto;
+    animation: slideUp 0.22s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  /* Toast */
+  .toast {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-80px);
+    z-index: 200; background: #1e293b; border: 1px solid var(--border-hi); color: #fff;
+    padding: 10px 16px; border-radius: 14px; font-size: 13px; font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5); transition: transform 0.25s ease; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .hidden { display: none !important; }
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+</style>
 </head>
-<body class="min-h-screen">
-  <div class="bg-ambient"></div>
+<body>
+<div class="bg-glow"></div>
+<div id="toast" class="toast"></div>
 
-  <!-- TOAST BILDIRISHNOMA -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 -translate-y-24 opacity-0 z-50 px-4 py-2.5 rounded-2xl bg-slate-800/95 border border-white/15 text-white text-xs font-semibold shadow-2xl flex items-center gap-2 max-w-[90vw]">
-    <span id="toast-icon">✅</span>
-    <span id="toast-msg">Tayyor!</span>
+<!-- ONBOARDING (NO ROOM) -->
+<div id="onboarding" class="container hidden">
+  <div style="text-align:center; padding: 28px 0 18px;">
+    <div style="font-size:48px;">🏠</div>
+    <h1 style="margin:8px 0 4px; font-size:26px; font-weight:800;">Kvartira 4.0</h1>
+    <p style="margin:0; color:var(--muted); font-size:13.5px;">Aqlli navbat, statistika va reyting tizimi</p>
+  </div>
+  <div class="card">
+    <div class="card-title">✨ Yangi kvartira yaratish</div>
+    <input type="text" id="newRoomName" placeholder="Kvartira nomi (masalan: KV Go)" style="margin-bottom:10px;">
+    <button class="btn btn-primary" onclick="createRoom()">Yaratish va Boss bo'lish 👑</button>
+  </div>
+  <div class="card">
+    <div class="card-title">🔑 Mavjud kvartiraga qo'shilish</div>
+    <input type="text" id="joinRoomCode" placeholder="Kvartira kodi (masalan: KV-0066)" style="margin-bottom:10px; text-transform:uppercase;">
+    <button class="btn btn-emerald" onclick="joinRoom()">Qo'shilish →</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" class="container hidden">
+  <!-- Header -->
+  <div class="top-header">
+    <div class="room-brand">
+      <div class="room-row">
+        <span class="room-name" id="hdrRoomName">Kvartira</span>
+        <span class="code-pill" id="hdrRoomCode" onclick="copyCode()">KV-0000 📋</span>
+        <span class="boss-pill" id="hdrBossBadge">👑 Boss</span>
+      </div>
+      <div class="date-sub" id="hdrDate">Bugun</div>
+    </div>
+    <button class="icon-btn" onclick="loadData(true)" title="Yangilash">🔄</button>
   </div>
 
-  <!-- TASDIQLASH MODALI -->
-  <div id="modal-overlay" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-5">
-    <div class="card rounded-3xl p-5 w-full max-w-xs fade-in">
-      <h3 id="modal-title" class="text-base font-bold text-white mb-1.5">Tasdiqlang</h3>
-      <p id="modal-text" class="text-xs text-slate-400 mb-5 leading-relaxed"></p>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="closeModal(false)" class="btn-tap py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Bekor qilish</button>
-        <button onclick="closeModal(true)" class="btn-tap py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">Ha, davom et</button>
+  <!-- TAB 1: BUGUN -->
+  <div id="tab-today" class="section active">
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="metric-lbl">A'zolar</div>
+        <div class="metric-val" id="mMembers">0</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-lbl">🏠 Kvda</div>
+        <div class="metric-val" style="color:#34d399;" id="mInApt">0</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-lbl">Bozorlik</div>
+        <div class="metric-val" style="color:#fbbf24;" id="mGroc">0</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-lbl">Bajarildi</div>
+        <div class="metric-val" style="color:#a5b4fc;" id="mDone">0</div>
+      </div>
+    </div>
+
+    <div class="duty-grid">
+      <!-- Ovqat Card -->
+      <div class="duty-card cook">
+        <div>
+          <div class="duty-head">
+            <span class="duty-tag">🍳 Ovqat</span>
+            <span class="pts-badge">+10 ball</span>
+          </div>
+          <div class="duty-sub" id="cookSub">Kunlik navbat</div>
+          <div id="cookPersonBox"></div>
+          <div class="next-lbl" id="cookNextLbl">Keyingi: —</div>
+        </div>
+        <div>
+          <button id="btnCookDone" class="btn btn-amber" onclick="completeMain('cooking')">✅ Bajardim</button>
+          <button id="btnCookShift" class="btn btn-ghost mt-8 boss-only" onclick="shiftQueue('cooking')">Keyingisi ↓</button>
+        </div>
+      </div>
+
+      <!-- Produkta Card -->
+      <div class="duty-card groc">
+        <div>
+          <div class="duty-head">
+            <span class="duty-tag">🛒 Produkta</span>
+            <span class="pts-badge">+10 ball</span>
+          </div>
+          <div class="duty-sub">Haftalik (Dushanba)</div>
+          <div id="grocPersonBox"></div>
+          <div class="next-lbl" id="grocNextLbl">Keyingi hafta: —</div>
+        </div>
+        <div>
+          <button id="btnGrocDone" class="btn btn-emerald" onclick="completeMain('grocery')">✅ Bajardim</button>
+          <button id="btnGrocShift" class="btn btn-ghost mt-8 boss-only" onclick="shiftQueue('grocery')">Keyingi hafta ↓</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boss shortcut -->
+    <div class="card boss-only" style="padding:12px 14px; cursor:pointer; border-color: var(--border-hi);" onclick="openTab('list'); openSubList('queues')">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:20px;">🔀</span>
+          <div>
+            <div style="font-size:13.5px; font-weight:700;">Navbat va kunlarni sozlash (4/5/6 kun)</div>
+            <div style="font-size:11px; color:var(--muted);">Faqat Boss uchun: ketma-ketlik va hafta kunlari</div>
+          </div>
+        </div>
+        <span>→</span>
+      </div>
+    </div>
+
+    <!-- Uborka Taqsimoti -->
+    <div class="card">
+      <div class="card-title">
+        <div>
+          <div>🧹 Uborka taqsimoti</div>
+          <div style="font-size:11px; color:var(--muted); font-weight:500; margin-top:2px;" id="uborkaDateSub">Har hafta tepadan pastga tushadi • +15 ball</div>
+        </div>
+        <button class="btn btn-ghost btn-sm boss-only" onclick="shiftQueue('cleaning')">Surish ↓</button>
+      </div>
+      <div id="uborkaList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: RO'YXAT -->
+  <div id="tab-list" class="section">
+    <div class="seg-tabs">
+      <button class="seg-btn active" id="subbtn-groc" onclick="openSubList('groc')">🛒 Bozorlik</button>
+      <button class="seg-btn" id="subbtn-clean" onclick="openSubList('clean')">🧹 Uborka</button>
+      <button class="seg-btn" id="subbtn-queues" onclick="openSubList('queues')">🔀 Navbatlar</button>
+    </div>
+
+    <!-- Sub: Bozorlik -->
+    <div id="sub-groc">
+      <div class="card">
+        <div class="card-title">
+          <span>🛒 Olinadigan mahsulotlar</span>
+          <button class="btn btn-ghost btn-xs" onclick="clearDoneGroceries()">Olinganlarni tozalash</button>
+        </div>
+        <div class="input-row">
+          <input type="text" id="newGrocInput" placeholder="Masalan: Kartoshka 3 kg...">
+          <button class="btn btn-emerald btn-sm" onclick="addGrocery()">+</button>
+        </div>
+        <div id="groceryList"></div>
+      </div>
+    </div>
+
+    <!-- Sub: Uborka ishlari -->
+    <div id="sub-clean" class="hidden">
+      <div class="card">
+        <div class="card-title">🧹 Uborka ishlari ro'yxati</div>
+        <div class="input-row boss-only">
+          <input type="text" id="newCleanInput" placeholder="Yangi uborka ishi...">
+          <button class="btn btn-primary btn-sm" onclick="addCleaning()">+</button>
+        </div>
+        <div id="cleaningTasksList"></div>
+      </div>
+    </div>
+
+    <!-- Sub: Navbatlar & Kunlar -->
+    <div id="sub-queues" class="hidden">
+      <!-- 4, 5, 6, 7 kunlik jadval sozlamasi -->
+      <div class="card">
+        <div class="card-title">📅 Haftalik ish kunlari (4, 5, 6, 7 kunlik)</div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+          <b>🍳 Ovqat kunlari:</b>
+        </div>
+        <div class="preset-row boss-only">
+          <button class="btn btn-ghost btn-xs" onclick="applyPreset('cook', 4)">4 kunlik</button>
+          <button class="btn btn-ghost btn-xs" onclick="applyPreset('cook', 5)">5 kunlik</button>
+          <button class="btn btn-ghost btn-xs" onclick="applyPreset('cook', 6)">6 kunlik</button>
+          <button class="btn btn-ghost btn-xs" onclick="applyPreset('cook', 7)">7 kunlik</button>
+        </div>
+        <div class="day-chips" id="cookDayChips"></div>
+
+        <div style="font-size:12px; color:var(--muted); margin:12px 0 8px;">
+          <b>🧹 Uborka kunlari:</b>
+        </div>
+        <div class="preset-row boss-only">
+          <button class="btn btn-ghost btn-xs" onclick="applyPreset('clean', 1)">1 kun (Sesh)</button>
+          <button class="btn btn-ghost btn-xs" onclick="applyPreset('clean', 2)">2 kunlik</button>
+          <button class="btn btn-ghost btn-xs" onclick="applyPreset('clean', 4)">4 kunlik</button>
+          <button class="btn btn-ghost btn-xs" onclick="applyPreset('clean', 5)">5 kunlik</button>
+          <button class="btn btn-ghost btn-xs" onclick="applyPreset('clean', 6)">6 kunlik</button>
+        </div>
+        <div class="day-chips" id="cleanDayChips"></div>
+
+        <button class="btn btn-primary mt-8 boss-only" onclick="saveScheduleSettings()">💾 Kunlarni saqlash</button>
+        <div class="non-boss-note" style="font-size:11.5px; color:var(--muted); margin-top:8px;">👑 Faqat saylangan Boss kunlarni o'zgartira oladi.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🍳 Ovqat navbati ketma-ketligi</div>
+        <div id="qCookList"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🛒 Produkta navbati ketma-ketligi</div>
+        <div id="qGrocList"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🧹 Uborka a'zolari tartibi</div>
+        <div id="qCleanList"></div>
       </div>
     </div>
   </div>
 
-  
-  <!-- A'ZO PROFILI MODALI (RASM O'ZGARTIRISH + NAVBATLAR + QOLGAN KUNLAR) -->
-  <div id="member-modal" onclick="if(event.target===this) closeMemberModal()" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
-    <div class="card rounded-3xl p-5 w-full max-w-sm fade-in border border-white/10">
-      <div class="flex justify-between items-start mb-4">
-        <div class="flex items-center gap-3.5">
-          <div class="relative">
-            <div id="mp-avatar"></div>
-            <label for="mp-photo-input" class="btn-tap cursor-pointer absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-indigo-600 border-2 border-slate-900 flex items-center justify-center text-xs shadow-lg" title="Rasmni o‘zgartirish">📷</label>
-            <input id="mp-photo-input" type="file" accept="image/*" onchange="updateExistingMemberPhoto(this)" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
-          </div>
-          <div>
-            <h3 id="mp-name" class="text-lg font-extrabold text-white leading-tight">Ism</h3>
-            <p id="mp-points" class="text-xs text-amber-400 font-bold mt-0.5">🏆 0 ball</p>
-          </div>
-        </div>
-        <button onclick="closeMemberModal()" class="btn-tap w-8 h-8 rounded-xl bg-slate-800 text-slate-400 text-sm font-bold">✕</button>
+  <!-- TAB 3: A'ZOLAR -->
+  <div id="tab-members" class="section">
+    <div class="card boss-only">
+      <div class="card-title">➕ Yangi a'zo qo'shish</div>
+      <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+        <label style="width:46px; height:46px; border-radius:14px; border:1px dashed var(--border-hi); display:flex; align-items:center; justify-content:center; cursor:pointer; overflow:hidden; flex-shrink:0;" id="newPhotoPreview">
+          📷
+          <input type="file" accept="image/*" style="display:none;" onchange="handlePhotoSelect(event, 'new')">
+        </label>
+        <input type="text" id="newMemberName" placeholder="A'zo ismi (masalan: Nurbek)">
       </div>
+      <button class="btn btn-primary" onclick="addMember()">A'zoni qo'shish</button>
+    </div>
 
-      <div class="space-y-2.5 mb-4">
-        <div class="bg-slate-900/80 border border-amber-500/20 rounded-2xl p-3 flex items-center justify-between">
-          <div>
-            <p class="text-[11px] text-amber-300 font-bold">🍳 Ovqat navbati</p>
-            <p id="mp-cooking" class="text-xs text-white font-semibold mt-0.5">—</p>
-          </div>
-          <span id="mp-cooking-badge" class="text-[10px] px-2.5 py-1 rounded-full font-bold bg-amber-500/15 text-amber-300"></span>
-        </div>
-
-        <div class="bg-slate-900/80 border border-emerald-500/20 rounded-2xl p-3 flex items-center justify-between">
-          <div>
-            <p class="text-[11px] text-emerald-300 font-bold">🛒 Produkta navbati</p>
-            <p id="mp-grocery" class="text-xs text-white font-semibold mt-0.5">—</p>
-          </div>
-          <span id="mp-grocery-badge" class="text-[10px] px-2.5 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-300"></span>
-        </div>
-
-        <div class="bg-slate-900/80 border border-violet-500/20 rounded-2xl p-3 flex items-center justify-between">
-          <div class="min-w-0 pr-2">
-            <p class="text-[11px] text-violet-300 font-bold">🧹 Shu haftalik uborka ishi</p>
-            <p id="mp-cleaning" class="text-xs text-white font-semibold mt-0.5 truncate">—</p>
-          </div>
-          <span id="mp-cleaning-badge" class="shrink-0 text-[10px] px-2.5 py-1 rounded-full font-bold"></span>
-        </div>
+    <div class="card">
+      <div class="card-title">
+        <span>👥 Guruh a'zolari</span>
+        <span style="font-size:11.5px; color:var(--muted);" id="membersCountBadge">0 kishi</span>
       </div>
-
-      <label for="mp-photo-input" class="btn-tap cursor-pointer w-full py-2.5 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 text-xs font-bold flex items-center justify-center gap-2">
-        <span>📷</span><span>Rasm qo‘shish / o‘zgartirish</span>
-      </label>
+      <div style="font-size:11.5px; color:var(--muted); margin-bottom:10px;">
+        Ism ustiga bosing — navbat kunlarini ko'rasiz. Holat tugmasini bosib <b>🏠 Kvda</b> yoki <b>🏡 Uyida</b> deb belgilang.
+      </div>
+      <div id="membersList"></div>
     </div>
   </div>
 
-  <!-- YUKLANISH -->
-  <div id="loader" class="fixed inset-0 flex items-center justify-center bg-[#090d16] z-40">
-    <div class="text-center">
-      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-2xl mx-auto mb-3 shadow-lg shadow-indigo-500/30 animate-bounce">🏠</div>
-      <p class="text-sm font-bold text-white">Kvartira 3.3</p>
-      <p class="text-xs text-slate-400 mt-1">Ma’lumotlar yuklanmoqda...</p>
+  <!-- TAB 4: REYTING & STATISTIKA -->
+  <div id="tab-rating" class="section">
+    <div class="seg-tabs two">
+      <button class="seg-btn active" id="subbtn-podium" onclick="openSubRating('podium')">🏆 Reyting</button>
+      <button class="seg-btn" id="subbtn-stats" onclick="openSubRating('stats')">📊 Statistika</button>
+    </div>
+
+    <!-- Sub: Podium -->
+    <div id="sub-podium">
+      <div class="card">
+        <div style="text-align:center;">
+          <div style="font-size:17px; font-weight:800;">🏆 Kvartira Reytingi</div>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Ovqat +10 • Produkta +10 • Uborka +15 ball</div>
+        </div>
+        <div class="podium" id="podiumBox"></div>
+        <div id="leaderboardList"></div>
+      </div>
+    </div>
+
+    <!-- Sub: Statistika -->
+    <div id="sub-stats" class="hidden">
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-lbl">Jami ish</div>
+          <div class="metric-val" id="stTotal">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">🍳 Ovqat</div>
+          <div class="metric-val" style="color:#fbbf24;" id="stCook">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">🛒 Prod</div>
+          <div class="metric-val" style="color:#34d399;" id="stGroc">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">🧹 Uborka</div>
+          <div class="metric-val" style="color:#a5b4fc;" id="stClean">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📈 A'zolar faolligi</div>
+        <div id="memberStatsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🕒 Oxirgi bajarilgan ishlar</div>
+        <div id="recentLogsList"></div>
+      </div>
     </div>
   </div>
 
-  <!-- KIRISH / YARATISH EKRANI -->
-  <div id="auth-screen" class="hidden p-5 max-w-md mx-auto pt-10 fade-in">
-    <div class="text-center mb-8">
-      <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-indigo-500 via-purple-500 to-emerald-500 flex items-center justify-center text-3xl mx-auto mb-4 shadow-xl shadow-indigo-500/25">🏠</div>
-      <h1 class="text-2xl font-extrabold text-white tracking-tight">Kvartira 3.3</h1>
-      <p class="text-slate-400 text-xs mt-1.5">Talabalar uchun aqlli navbat, reyting va boshqaruv</p>
+  <!-- TAB 5: BOSHQA -->
+  <div id="tab-more" class="section">
+    <!-- Boss transfer -->
+    <div class="card boss-only">
+      <div class="card-title">👑 Boss vakolatini topshirish</div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+        Hozir siz Boss'siz. Istasangiz boshqa a'zoni Boss qilib saylashingiz mumkin:
+      </div>
+      <div class="input-row">
+        <select id="bossSelect"></select>
+        <button class="btn btn-amber btn-sm" onclick="transferBoss(false)">Saylash</button>
+      </div>
     </div>
 
-    <div class="card rounded-3xl p-5 mb-4">
-      <div class="flex items-center gap-2 mb-3">
-        <span class="w-7 h-7 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-sm">🔑</span>
-        <h2 class="font-bold text-sm text-white">Kod orqali qo‘shilish</h2>
+    <!-- Anonim shikoyat -->
+    <div class="card">
+      <div class="card-title">🕵️‍♂️ Anonim shikoyat / taklif</div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+        Xabar kvartiradagi barcha a'zolarga ismingiz ko'rinmasdan yuboriladi.
       </div>
-      <input id="join-code" type="text" placeholder="Masalan: KV-4821" class="w-full bg-slate-900/90 border border-slate-700/80 rounded-2xl px-4 py-3 text-sm text-white mb-3 uppercase tracking-wider focus:outline-none focus:border-indigo-500">
-      <button id="btn-join" onclick="joinRoom()" class="btn-tap w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-sm py-3 rounded-2xl shadow-lg shadow-indigo-600/25">Kvartiraga kirish</button>
+      <textarea id="complaintText" rows="3" placeholder="Fikringizni ochiq yozing..." style="margin-bottom:10px;"></textarea>
+      <button class="btn btn-rose" onclick="sendComplaint()">Anonim yuborish</button>
     </div>
 
-    <div class="card rounded-3xl p-5">
-      <div class="flex items-center gap-2 mb-3">
-        <span class="w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm">✨</span>
-        <h2 class="font-bold text-sm text-white">Yangi kvartira ochish</h2>
+    <!-- Admin Panel -->
+    <div class="card">
+      <div class="card-title">🛡️ Admin Panel</div>
+      <div id="adminLoginBox">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          Foydalanuvchilar, Boss tayinlash va ballarni boshqarish uchun parolni kiriting:
+        </div>
+        <div class="input-row">
+          <input type="password" id="adminPassInput" placeholder="Admin paroli...">
+          <button class="btn btn-primary btn-sm" onclick="adminLogin()">Kirish 🔐</button>
+        </div>
       </div>
-      <input id="create-name" type="text" placeholder="Kvartira nomi (masalan: 4-etaj bollar)" class="w-full bg-slate-900/90 border border-slate-700/80 rounded-2xl px-4 py-3 text-sm text-white mb-3 focus:outline-none focus:border-emerald-500">
-      <button id="btn-create" onclick="createRoom()" class="btn-tap w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-sm py-3 rounded-2xl shadow-lg shadow-emerald-600/25">Yaratish va kod olish</button>
+      <div id="adminContentBox" class="hidden">
+        <div id="adminStatsSummary" style="margin-bottom:12px; font-size:13px;"></div>
+        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">👑 Admin orqali Boss tayinlash:</div>
+        <div class="input-row">
+          <select id="adminBossSelect"></select>
+          <button class="btn btn-amber btn-sm" onclick="transferBoss(true)">Tayinlash</button>
+        </div>
+        <div style="font-size:12px; font-weight:700; margin:10px 0 6px;">👥 Ulangan foydalanuvchilar:</div>
+        <div id="adminUsersList" style="margin-bottom:12px;"></div>
+        <button class="btn btn-rose" onclick="adminResetPoints()">🗑️ Barcha ballarni 0 ga tushirish</button>
+      </div>
+    </div>
+
+    <!-- Leave room -->
+    <div class="card">
+      <div class="card-title">🚪 Kvartirani almashtirish</div>
+      <button class="btn btn-ghost" onclick="leaveRoom()">Kvartiradan chiqish</button>
     </div>
   </div>
+</div>
 
-  <!-- ASOSIY ILOVA -->
-  <div id="main-screen" class="hidden max-w-md mx-auto px-4 pt-4">
-
-    <!-- YUQORI HEADER -->
-    <header class="flex items-center justify-between mb-4">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <h1 id="room-title" class="text-lg font-extrabold text-white truncate">Kvartira</h1>
-          <button onclick="copyRoomCode()" class="btn-tap shrink-0 flex items-center gap-1 bg-indigo-500/15 border border-indigo-400/30 px-2 py-0.5 rounded-lg text-[11px] font-mono font-bold text-indigo-300">
-            <span id="room-code-badge">KV-0000</span>
-            <span>📋</span>
-          </button>
-        </div>
-        <p id="today-date" class="text-xs text-slate-400 mt-0.5 font-medium"></p>
-      </div>
-      <button onclick="loadData(true)" class="btn-tap w-9 h-9 rounded-2xl card flex items-center justify-center text-sm text-slate-300" title="Yangilash">🔄</button>
-    </header>
-
-    <!-- ================= 1-SAHIFA: BUGUN ================= -->
-    <section id="page-today" class="page-view space-y-4 fade-in">
-      <!-- Qisqa statistika -->
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="card rounded-2xl p-3 text-center">
-          <p class="text-[11px] text-slate-400">A’zolar</p>
-          <p id="stat-members" class="text-lg font-extrabold text-white mt-0.5">0</p>
-        </div>
-        <div class="card rounded-2xl p-3 text-center">
-          <p class="text-[11px] text-slate-400">Bozorlik</p>
-          <p id="stat-groceries" class="text-lg font-extrabold text-emerald-400 mt-0.5">0</p>
-        </div>
-        <div class="card rounded-2xl p-3 text-center">
-          <p class="text-[11px] text-slate-400">Bugun bajarildi</p>
-          <p id="stat-done" class="text-lg font-extrabold text-amber-400 mt-0.5">0</p>
-        </div>
-      </div>
-
-      <!-- OVQAT VA PRODUKTA KARTALARI -->
-      <div class="grid grid-cols-2 gap-3">
-        <!-- Ovqat -->
-        <div class="card-cooking rounded-3xl p-4 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-xs font-bold text-amber-300">🍳 Ovqat</span>
-              <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-bold">+10 ball</span>
-            </div>
-            <p class="text-[10px] text-amber-200/70 mb-2.5">Kunlik navbat</p>
-            <div id="today-cooking-box" class="mb-2"></div>
-            <p id="next-cooking-label" class="text-[11px] text-slate-400 truncate mb-3"></p>
-          </div>
-          <div class="space-y-1.5">
-            <button id="btn-done-cooking" onclick="completeToday('cooking', this)" class="btn-tap w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-md shadow-amber-500/20">✅ Bajardim</button>
-            <button onclick="shift('cooking')" class="btn-tap w-full py-1.5 rounded-xl bg-slate-800/80 text-slate-300 font-semibold text-[11px]">Keyingisi ↓</button>
-          </div>
-        </div>
-
-        <!-- Produkta (Haftalik 1 kishi) -->
-        <div class="card-grocery rounded-3xl p-4 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-xs font-bold text-emerald-300">🛒 Produkta</span>
-              <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold">+10 ball</span>
-            </div>
-            <p class="text-[10px] text-emerald-200/70 mb-2.5">Haftalik (1 kishi)</p>
-            <div id="today-grocery-box" class="mb-2"></div>
-            <p id="next-grocery-label" class="text-[11px] text-slate-400 truncate mb-3"></p>
-          </div>
-          <div class="space-y-1.5">
-            <button id="btn-done-grocery" onclick="completeToday('grocery', this)" class="btn-tap w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-500/20">✅ Bajardim</button>
-            <button onclick="shift('grocery')" class="btn-tap w-full py-1.5 rounded-xl bg-slate-800/80 text-slate-300 font-semibold text-[11px]">Keyingi hafta ↓</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- TEZKOR TARTIBNI O'ZGARTIRISH TUGMASI -->
-      <button onclick="openQueuesDirectly()" class="btn-tap w-full card rounded-2xl px-4 py-3 flex items-center justify-between border border-indigo-500/25">
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-sm">🔀</span>
-          <div class="text-left">
-            <p class="text-xs font-bold text-white">Navbat ketma-ketligini o‘zgartirish</p>
-            <p class="text-[11px] text-slate-400">Ovqat, produkta va uborka — har biri alohida</p>
-          </div>
-        </div>
-        <span class="text-indigo-400 text-sm font-bold">→</span>
-      </button>
-
-      <!-- UBORKA BO'LIMI -->
-      <div class="card-cleaning rounded-3xl p-4">
-        <div class="flex items-center justify-between mb-3.5">
-          <div>
-            <h2 class="font-extrabold text-sm text-white flex items-center gap-1.5">🧹 Uborka taqsimoti</h2>
-            <p class="text-[11px] text-violet-300/80 mt-0.5">Har bir bajarilgan ish uchun +15 ball</p>
-          </div>
-          <button onclick="shift('cleaning')" class="btn-tap bg-violet-500/20 border border-violet-400/30 text-violet-200 text-[11px] font-bold px-3 py-1.5 rounded-xl">Navbatni surish ↓</button>
-        </div>
-        <div id="cleaning-schedule-list" class="space-y-2.5"></div>
-      </div>
-    </section>
-
-    <!-- ================= 2-SAHIFA: RO'YXATLAR VA ALOHIDA NAVBATLAR ================= -->
-    <section id="page-lists" class="page-view hidden space-y-4 fade-in">
-      <!-- Ichki bo'limlar -->
-      <div class="card p-1.5 rounded-2xl grid grid-cols-3 gap-1">
-        <button id="subbtn-grocery" onclick="switchSubList('grocery', this)" class="sub-btn py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">🛒 Bozorlik</button>
-        <button id="subbtn-cleaning" onclick="switchSubList('cleaning', this)" class="sub-btn py-2 rounded-xl text-xs font-bold text-slate-400">🧹 Uborka</button>
-        <button id="subbtn-queues" onclick="switchSubList('queues', this)" class="sub-btn py-2 rounded-xl text-xs font-bold text-slate-400">🔀 Navbatlar</button>
-      </div>
-
-      <!-- Bozorlik ro'yxati -->
-      <div id="sub-grocery" class="sub-view card rounded-3xl p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-bold text-sm text-emerald-400">🛒 Olinadigan mahsulotlar</h2>
-          <button onclick="clearDoneGroceries()" class="btn-tap text-[11px] text-slate-400 hover:text-rose-400">Olinganlarni tozalash</button>
-        </div>
-        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-3.5">
-          <div id="grocery-progress" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 0%"></div>
-        </div>
-        <div class="flex gap-2 mb-3.5">
-          <input id="new-grocery" type="text" placeholder="Masalan: Kartoshka 3 kg..." onkeydown="if(event.key==='Enter') addGrocery()" class="flex-1 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
-          <button id="btn-add-grocery" onclick="addGrocery()" class="btn-tap bg-emerald-600 hover:bg-emerald-500 px-4 rounded-2xl font-extrabold text-lg text-white">+</button>
-        </div>
-        <div id="grocery-list" class="space-y-2"></div>
-      </div>
-
-      <!-- Uborka ishlari ro'yxati (⬆️ ⬇️ bilan) -->
-      <div id="sub-cleaning" class="sub-view hidden card rounded-3xl p-4">
-        <h2 class="font-bold text-sm text-violet-400 mb-1">🧹 Uborka ishlari ro‘yxati</h2>
-        <p class="text-[11px] text-slate-400 mb-3.5">⬆️ va ⬇️ tugmalari orqali ishlar tartibini oson o‘zgartiring.</p>
-        <div class="flex gap-2 mb-3.5">
-          <input id="new-cleaning" type="text" placeholder="Masalan: Gaz plita tozalash" onkeydown="if(event.key==='Enter') addCleaning()" class="flex-1 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
-          <button id="btn-add-cleaning" onclick="addCleaning()" class="btn-tap bg-violet-600 hover:bg-violet-500 px-4 rounded-2xl font-extrabold text-lg text-white">+</button>
-        </div>
-        <div id="cleaning-tasks-list" class="space-y-2"></div>
-      </div>
-
-      <!-- HAR BIR VAZIFA UCHUN ALOHIDA NAVBAT KETMA-KETLIGI -->
-      <div id="sub-queues" class="sub-view hidden space-y-4">
-        <div class="bg-indigo-500/10 border border-indigo-500/25 rounded-2xl p-3 text-[11px] text-indigo-200 leading-relaxed">
-          💡 <b>Alohida boshqaruv:</b> Har bir bo‘limdagi <b>▲</b> va <b>▼</b> tugmalari faqat o‘sha vazifaning ketma-ketligini o‘zgartiradi — boshqa navbatlarga umuman ta’sir qilmaydi.
-        </div>
-
-        <!-- 1. Ovqat navbati -->
-        <div class="card rounded-3xl p-4 border border-amber-500/20">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h3 class="font-bold text-sm text-amber-400">🍳 Ovqat pishirish navbati</h3>
-              <p class="text-[11px] text-slate-400">Kunlik ketma-ketlik</p>
-            </div>
-            <span class="text-[10px] bg-amber-500/15 text-amber-300 px-2.5 py-1 rounded-full font-bold">Alohida</span>
-          </div>
-          <div id="full-cooking-queue" class="space-y-2"></div>
-        </div>
-
-        <!-- 2. Produkta navbati (Haftalik 1 kishi) -->
-        <div class="card rounded-3xl p-4 border border-emerald-500/20">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h3 class="font-bold text-sm text-emerald-400">🛒 Produkta qilish navbati</h3>
-              <p class="text-[11px] text-slate-400">Har haftada 1 kishi (1-hafta → 2-hafta → ...)</p>
-            </div>
-            <span class="text-[10px] bg-emerald-500/15 text-emerald-300 px-2.5 py-1 rounded-full font-bold">Haftalik</span>
-          </div>
-          <div id="full-grocery-queue" class="space-y-2"></div>
-        </div>
-
-        <!-- 3. Uborka a'zolar navbati -->
-        <div class="card rounded-3xl p-4 border border-violet-500/20">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h3 class="font-bold text-sm text-violet-400">🧹 Uborka a’zolar tartibi</h3>
-              <p class="text-[11px] text-slate-400">Uborka ishlari shu tartibda taqsimlanadi</p>
-            </div>
-            <span class="text-[10px] bg-violet-500/15 text-violet-300 px-2.5 py-1 rounded-full font-bold">Alohida</span>
-          </div>
-          <div id="full-cleaning-queue" class="space-y-2"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 3-SAHIFA: A'ZOLAR ================= -->
-    <section id="page-members" class="page-view hidden space-y-4 fade-in">
-      <div class="card rounded-3xl p-4">
-        <h2 class="font-bold text-sm text-indigo-400 mb-3">➕ Yangi a’zo qo‘shish</h2>
-        <div class="flex items-center gap-3 mb-3">
-          <label for="member-photo-file" class="btn-tap cursor-pointer shrink-0 w-14 h-14 rounded-2xl bg-slate-800 border border-dashed border-indigo-400/50 flex flex-col items-center justify-center overflow-hidden">
-            <img id="photo-preview" class="hidden w-full h-full object-cover" />
-            <span id="photo-placeholder" class="text-xl">📷</span>
-          </label>
-          <input id="member-photo-file" type="file" accept="image/*" onchange="handlePhotoUpload(this)" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
-          <div class="flex-1 space-y-2">
-            <input id="new-member-name" type="text" placeholder="A’zo ismi (masalan: Nurbek)" onkeydown="if(event.key==='Enter') addMember()" class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
-            <p class="text-[11px] text-slate-400">Chapdagi rasmga bosib galereyadan surat tanlash mumkin (ixtiyoriy)</p>
-          </div>
-        </div>
-        <button id="btn-add-member" onclick="addMember()" class="btn-tap w-full bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 rounded-2xl text-sm font-bold text-white shadow-lg shadow-indigo-600/20">A’zoni qo‘shish</button>
-      </div>
-
-      <div class="card rounded-3xl p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-bold text-sm text-white">👥 Kvartira a’zolari</h2>
-          <span id="members-count-badge" class="text-xs bg-slate-800 px-2.5 py-0.5 rounded-full text-slate-300 font-bold">0 kishi</span>
-        </div>
-        <div id="members-list" class="space-y-2.5"></div>
-      </div>
-    </section>
-
-    <!-- ================= 4-SAHIFA: REYTING ================= -->
-    <section id="page-rating" class="page-view hidden space-y-4 fade-in">
-      <div class="card rounded-3xl p-4">
-        <div class="text-center mb-4">
-          <h2 class="font-extrabold text-base text-amber-400">🏆 Kvartira Reytingi</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">Ovqat +10 • Produkta +10 • Uborka +15 ball</p>
-        </div>
-        <div id="podium-box" class="grid grid-cols-3 items-end gap-2 mb-4 pt-2"></div>
-        <div id="leaderboard-list" class="space-y-2"></div>
-      </div>
-
-      <div class="card rounded-3xl p-4">
-        <h2 class="font-bold text-sm text-indigo-400 mb-3">🕒 Bajarilgan ishlar tarixi</h2>
-        <div id="recent-logs-list" class="space-y-2 text-xs"></div>
-      </div>
-    </section>
-
-    <!-- ================= 5-SAHIFA: BOSHQA ================= -->
-    <section id="page-more" class="page-view hidden space-y-4 fade-in">
-      <div class="card rounded-3xl p-4">
-        <h2 class="font-bold text-sm text-rose-400 mb-1">🕵️‍♂️ Anonim shikoyat / taklif</h2>
-        <p class="text-[11px] text-slate-400 mb-3">Xabar shu kvartira kodiga ulangan barchaga ismingiz ko‘rinmasdan yuboriladi.</p>
-        <textarea id="complaint-text" rows="3" placeholder="Fikringizni ochiq yozing..." class="w-full bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 text-sm text-white mb-3 focus:outline-none focus:border-rose-500"></textarea>
-        <button id="btn-complaint" onclick="sendComplaint()" class="btn-tap w-full bg-gradient-to-r from-rose-600 to-pink-600 py-2.5 rounded-2xl text-sm font-bold text-white shadow-lg shadow-rose-600/20">Anonim yuborish</button>
-      </div>
-
-      <div class="card rounded-3xl p-4 border border-indigo-500/30">
-        <h2 class="font-bold text-sm text-indigo-400 mb-2">🛡 Admin Panel</h2>
-        <div id="admin-lock-box">
-          <p class="text-[11px] text-slate-400 mb-3">Foydalanuvchilar va vazifalar tahlilini ko‘rish uchun parolni kiriting:</p>
-          <div class="flex gap-2">
-            <input id="admin-pass-input" type="password" placeholder="Admin paroli..." onkeydown="if(event.key==='Enter') unlockAdmin()" class="flex-1 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
-            <button onclick="unlockAdmin()" class="btn-tap bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 rounded-xl text-xs font-bold text-white">Kirish 🔓</button>
-          </div>
-        </div>
-        <div id="admin-content-box" class="hidden space-y-3 mt-2">
-          <div class="grid grid-cols-2 gap-2.5 text-center">
-            <div class="bg-slate-900/80 p-3 rounded-2xl">
-              <p class="text-[11px] text-slate-400">Botga ulanganlar</p>
-              <p id="admin-user-count" class="text-xl font-extrabold text-white mt-0.5">0</p>
-            </div>
-            <div class="bg-slate-900/80 p-3 rounded-2xl">
-              <p class="text-[11px] text-slate-400">Jami bajarilgan ish</p>
-              <p id="admin-task-count" class="text-xl font-extrabold text-emerald-400 mt-0.5">0</p>
-            </div>
-          </div>
-          <div id="admin-stats-box" class="grid grid-cols-3 gap-2 text-center text-[11px]"></div>
-          <div>
-            <p class="text-xs font-semibold text-slate-300 mb-1.5">👥 Guruhdagi foydalanuvchilar:</p>
-            <div id="admin-users-list" class="space-y-1.5 text-xs text-slate-300 max-h-40 overflow-y-auto"></div>
-          </div>
-          <button onclick="confirmResetPoints()" class="btn-tap w-full bg-amber-500/15 border border-amber-500/40 text-amber-300 py-2.5 rounded-xl text-xs font-bold">🔄 Reyting ballarini nolga tushirish</button>
-        </div>
-      </div>
-
-      <div class="card rounded-3xl p-4">
-        <h2 class="font-bold text-sm text-amber-400 mb-1">🔄 Kvartirani almashtirish</h2>
-        <p class="text-[11px] text-slate-400 mb-3">Boshqa kvartira kodiga o‘tish yoki yangi kvartira yaratish uchun chiqing.</p>
-        <button onclick="confirmLeaveRoom()" class="btn-tap w-full bg-slate-900/80 border border-rose-500/40 text-rose-300 py-2.5 rounded-2xl text-xs font-bold">🚪 Kvartiradan chiqish</button>
-      </div>
-
-      <div class="card rounded-3xl p-5 border border-indigo-500/20">
-        <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-emerald-500 flex items-center justify-center text-xl shadow-lg">🏠</div>
-            <div>
-              <h2 class="font-extrabold text-white text-base">Kvartira Bot 3.3</h2>
-              <p class="text-[11px] text-indigo-300 font-medium">Talabalar uchun aqlli yordamchi</p>
-            </div>
-          </div>
-          <span class="text-[11px] bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-full font-mono font-bold">v3.3</span>
-        </div>
-
-        <p class="text-xs text-slate-300 leading-relaxed mb-4">
-          Birga yashaydigan talabalar va do‘stlar o‘rtasida adolatli navbat, haftalik bozorlik, tozalik va o‘zaro hurmatni oson boshqarish uchun yaratilgan zamonaviy Telegram Mini App.
-        </p>
-
-        <div class="grid grid-cols-2 gap-2 text-xs mb-4">
-          <div class="bg-slate-900/70 p-2.5 rounded-2xl border border-white/5">
-            <span class="text-amber-400 font-bold">🔀 Mustaqil navbat</span>
-            <p class="text-[11px] text-slate-400 mt-0.5">Har bir ish tartibi alohida sozlanadi</p>
-          </div>
-          <div class="bg-slate-900/70 p-2.5 rounded-2xl border border-white/5">
-            <span class="text-emerald-400 font-bold">🏆 Reyting podiumi</span>
-            <p class="text-[11px] text-slate-400 mt-0.5">Ovqat, produkta va uborka uchun ball</p>
-          </div>
-          <div class="bg-slate-900/70 p-2.5 rounded-2xl border border-white/5">
-            <span class="text-rose-400 font-bold">🕵️‍♂️ Anonim fikr</span>
-            <p class="text-[11px] text-slate-400 mt-0.5">Shikoyat va takliflar sir saqlanadi</p>
-          </div>
-          <div class="bg-slate-900/70 p-2.5 rounded-2xl border border-white/5">
-            <span class="text-indigo-400 font-bold">🛡 Parolli Admin</span>
-            <p class="text-[11px] text-slate-400 mt-0.5">To‘liq statistika va nazorat</p>
-          </div>
-        </div>
-
-        <div class="bg-slate-900/90 rounded-2xl p-3.5 flex items-center justify-between border border-white/5">
-          <div>
-            <p class="text-[11px] text-slate-400">Loyiha yaratuvchisi:</p>
-            <p class="text-sm font-extrabold text-white">@Abdullayev24</p>
-          </div>
-          <a href="https://t.me/Abdullayev24" target="_blank" class="btn-tap bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 rounded-xl">Bog‘lanish ✈️</a>
-        </div>
-      </div>
-    </section>
+<!-- MEMBER PROFILE MODAL -->
+<div id="profileModal" class="modal-bg" onclick="if(event.target===this) closeProfile()">
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <div style="font-size:16px; font-weight:800;">👤 A'zo profili</div>
+      <button class="icon-btn" style="width:32px; height:32px; font-size:14px;" onclick="closeProfile()">✕</button>
+    </div>
+    <div id="profileContent"></div>
   </div>
+</div>
 
-  <!-- 5 TUGMALI ZAMONAVIY PASTKI MENYU -->
-  <nav id="bottom-nav" class="hidden fixed bottom-0 left-0 right-0 nav-glass px-2 pt-2 pb-3 flex justify-around z-30">
-    <button id="nav-today" onclick="switchPage('today', this)" class="nav-btn text-indigo-400 flex flex-col items-center gap-0.5 text-[11px] font-bold">
-      <span class="text-xl">🏠</span><span>Bugun</span>
-    </button>
-    <button id="nav-lists" onclick="switchPage('lists', this)" class="nav-btn text-slate-400 flex flex-col items-center gap-0.5 text-[11px] font-semibold">
-      <span class="text-xl">📝</span><span>Ro‘yxat</span>
-    </button>
-    <button id="nav-members" onclick="switchPage('members', this)" class="nav-btn text-slate-400 flex flex-col items-center gap-0.5 text-[11px] font-semibold">
-      <span class="text-xl">👥</span><span>A’zolar</span>
-    </button>
-    <button id="nav-rating" onclick="switchPage('rating', this)" class="nav-btn text-slate-400 flex flex-col items-center gap-0.5 text-[11px] font-semibold">
-      <span class="text-xl">🏆</span><span>Reyting</span>
-    </button>
-    <button id="nav-more" onclick="switchPage('more', this)" class="nav-btn text-slate-400 flex flex-col items-center gap-0.5 text-[11px] font-semibold">
-      <span class="text-xl">⚙️</span><span>Boshqa</span>
-    </button>
-  </nav>
+<!-- BOTTOM NAV -->
+<div id="bottomNav" class="bottom-nav hidden">
+  <button class="nav-item active" id="nav-today" onclick="openTab('today')"><span class="ico">🏠</span>Bugun</button>
+  <button class="nav-item" id="nav-list" onclick="openTab('list')"><span class="ico">📋</span>Ro'yxat</button>
+  <button class="nav-item" id="nav-members" onclick="openTab('members')"><span class="ico">👥</span>A'zolar</button>
+  <button class="nav-item" id="nav-rating" onclick="openTab('rating')"><span class="ico">📊</span>Reyting</button>
+  <button class="nav-item" id="nav-more" onclick="openTab('more')"><span class="ico">⚙️</span>Boshqa</button>
+</div>
 
 <script>
-  const tg = window.Telegram?.WebApp;
-  if (tg) { tg.expand(); tg.ready(); }
-  const user = tg?.initDataUnsafe?.user || { id: 123456789, first_name: "Foydalanuvchi" };
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
 
-  let state = null;
-  let savedAdminPass = "";
-  let uploadedPhotoBase64 = "";
-  let modalCallback = null;
-  let toastTimer = null;
+const TG_USER = tg?.initDataUnsafe?.user || { id: 999999, first_name: "Mehmon" };
+const TG_ID = TG_USER.id;
+const FULL_NAME = [TG_USER.first_name, TG_USER.last_name].filter(Boolean).join(" ") || "Foydalanuvchi";
 
-  function setUzbekDate() {
-    const now = new Date();
-    const days = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
-    const months = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
-    document.getElementById("today-date").innerText = `${days[now.getDay()]}, ${now.getDate()}-${months[now.getMonth()]} ${now.getFullYear()}`;
+const DAY_SHORT = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
+const COLORS = ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#06b6d4", "#8b5cf6", "#ef4444"];
+
+let state = null;
+let newPhotoBase64 = "";
+let editCookingDays = [];
+let editCleaningDays = [];
+let cachedAdminPass = "";
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+async function api(url, method = "GET", body = null) {
+  const opts = { method, headers: { "Content-Type": "application/json" } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || "Xatolik yuz berdi!");
+  return data;
+}
+
+function getColor(id) { return COLORS[(id || 0) % COLORS.length]; }
+
+function avatarHTML(m, sizeClass = "") {
+  if (m.photo_url) {
+    return `<div class="avatar ${sizeClass}" style="background-image:url('${m.photo_url}')"></div>`;
   }
-  setUzbekDate();
+  const ch = (m.name || "?").charAt(0).toUpperCase();
+  return `<div class="avatar ${sizeClass}" style="background:${getColor(m.id)}">${ch}</div>`;
+}
 
-  function showToast(msg, icon = "✅") {
-    const el = document.getElementById("toast");
-    document.getElementById("toast-icon").innerText = icon;
-    document.getElementById("toast-msg").innerText = msg;
-    el.classList.remove("-translate-y-24", "opacity-0");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      el.classList.add("-translate-y-24", "opacity-0");
-    }, 2400);
-  }
+function formatUzDate() {
+  const d = new Date();
+  const days = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
+  const months = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+  return `${days[d.getDay()]}, ${d.getDate()}-${months[d.getMonth()]} ${d.getFullYear()}`;
+}
 
-  function openModal(title, text, onConfirm) {
-    document.getElementById("modal-title").innerText = title;
-    document.getElementById("modal-text").innerText = text;
-    modalCallback = onConfirm;
-    document.getElementById("modal-overlay").classList.remove("hidden");
-  }
-
-  function closeModal(confirmed) {
-    document.getElementById("modal-overlay").classList.add("hidden");
-    if (confirmed && modalCallback) modalCallback();
-    modalCallback = null;
-  }
-
-  async function apiFetch(url, options = {}) {
-    try {
-      const res = await fetch(url, options);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        showToast(data.detail || "Xatolik yuz berdi", "⚠️");
-        return null;
-      }
-      return data;
-    } catch (e) {
-      showToast("Internet bilan aloqa yo‘q", "⚠️");
-      return null;
-    }
-  }
-
-  async function loadData(notify = false) {
-    const data = await apiFetch(`/api/user/${user.id}`);
-    document.getElementById("loader").classList.add("hidden");
-    if (!data) return;
-    state = data;
+async function loadData(showMsg = false) {
+  try {
+    state = await api(`/api/user/${TG_ID}`);
     if (!state.has_room) {
-      document.getElementById("auth-screen").classList.remove("hidden");
-      document.getElementById("main-screen").classList.add("hidden");
-      document.getElementById("bottom-nav").classList.add("hidden");
-    } else {
-      document.getElementById("auth-screen").classList.add("hidden");
-      document.getElementById("main-screen").classList.remove("hidden");
-      document.getElementById("bottom-nav").classList.remove("hidden");
-      render();
-      if (notify) showToast("Yangilandi", "🔄");
+      document.getElementById("onboarding").classList.remove("hidden");
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("bottomNav").classList.add("hidden");
+      return;
     }
+    document.getElementById("onboarding").classList.add("hidden");
+    document.getElementById("mainApp").classList.remove("hidden");
+    document.getElementById("bottomNav").classList.remove("hidden");
+    editCookingDays = [...(state.room.cooking_days || [0,1,2,3,4,5])];
+    editCleaningDays = [...(state.room.cleaning_days || [1])];
+    renderAll();
+    if (showMsg) toast("Yangilandi ✅");
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+function renderAll() {
+  const r = state.room;
+  const isBoss = state.is_boss;
+
+  document.getElementById("hdrRoomName").textContent = r.name;
+  document.getElementById("hdrRoomCode").textContent = `${r.code} 📋`;
+  document.getElementById("hdrBossBadge").textContent = isBoss ? "👑 Siz Boss'siz" : `👑 Boss: ${r.boss_name}`;
+  document.getElementById("hdrDate").textContent = formatUzDate();
+
+  // Boss-only elementlarni boshqarish
+  document.querySelectorAll(".boss-only").forEach(el => {
+    el.classList.toggle("hidden", !isBoss);
+  });
+  document.querySelectorAll(".non-boss-note").forEach(el => {
+    el.classList.toggle("hidden", isBoss);
+  });
+
+  // Metrics
+  const inAptCount = state.members.filter(m => m.status !== "at_home").length;
+  document.getElementById("mMembers").textContent = state.members.length;
+  document.getElementById("mInApt").textContent = inAptCount;
+  document.getElementById("mGroc").textContent = state.groceries.filter(g => !g.is_done).length;
+  document.getElementById("mDone").textContent = state.today_done_count;
+
+  // Ovqat card
+  const cookSub = document.getElementById("cookSub");
+  const cookBox = document.getElementById("cookPersonBox");
+  const btnCook = document.getElementById("btnCookDone");
+  if (!state.is_cooking_today) {
+    cookSub.textContent = `😴 Bugun dam olish (${r.cooking_days.length} kunlik)`;
+  } else {
+    cookSub.textContent = `Kunlik (${r.cooking_days.length} kunlik rejim)`;
   }
 
-  function escHtml(str) {
-    return String(str || "").replace(/[&<>"']/g, s => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[s]));
+  if (state.today_cooking) {
+    const tc = state.today_cooking;
+    const isDone = state.completed_status.cooking_ids.includes(tc.id);
+    cookBox.innerHTML = `<div class="person-row" onclick="openProfile(${tc.id})">${avatarHTML(tc)}<div class="person-name">${tc.name}</div></div>`;
+    document.getElementById("cookNextLbl").textContent = `Keyingi: ${state.next_cooking ? state.next_cooking.name : "—"}`;
+    btnCook.textContent = isDone ? "✅ Bajarildi" : "✅ Bajardim";
+    btnCook.className = isDone ? "btn btn-done" : "btn btn-amber";
+    btnCook.disabled = isDone;
+  } else {
+    cookBox.innerHTML = `<div class="list-sub">A'zo yo'q</div>`;
+    btnCook.disabled = true;
   }
 
-  function avatarHtml(m, size = "w-10 h-10") {
-    const colors = ["from-indigo-500 to-violet-600", "from-emerald-500 to-teal-600", "from-amber-500 to-orange-600", "from-rose-500 to-pink-600", "from-sky-500 to-blue-600"];
-    const grad = colors[(m.id || 0) % colors.length];
-    if (m.photo_url) {
-      return `<img src="${escHtml(m.photo_url)}" class="${size} rounded-2xl object-cover border border-white/15 shrink-0">`;
-    }
-    return `<div class="${size} rounded-2xl bg-gradient-to-br ${grad} flex items-center justify-center font-extrabold text-white text-sm shrink-0 shadow-md">${escHtml(m.name[0]?.toUpperCase() || "?")}</div>`;
+  // Produkta card
+  const grocBox = document.getElementById("grocPersonBox");
+  const btnGroc = document.getElementById("btnGrocDone");
+  if (state.today_grocery) {
+    const tg_m = state.today_grocery;
+    const isDone = state.completed_status.grocery_ids.includes(tg_m.id);
+    grocBox.innerHTML = `<div class="person-row" onclick="openProfile(${tg_m.id})">${avatarHTML(tg_m)}<div class="person-name">${tg_m.name}</div></div>`;
+    document.getElementById("grocNextLbl").textContent = `Keyingi hafta: ${state.next_grocery ? state.next_grocery.name : "—"}`;
+    btnGroc.textContent = isDone ? "✅ Bajarildi" : "✅ Bajardim";
+    btnGroc.className = isDone ? "btn btn-done" : "btn btn-emerald";
+    btnGroc.disabled = isDone;
+  } else {
+    grocBox.innerHTML = `<div class="list-sub">A'zo yo'q</div>`;
+    btnGroc.disabled = true;
   }
 
-  function render() {
-    document.getElementById("room-title").innerText = state.room.name;
-    document.getElementById("room-code-badge").innerText = state.room.code;
+  // Uborka taqsimoti
+  document.getElementById("uborkaDateSub").textContent =
+    state.is_cleaning_today
+      ? `🔥 BUGUN uborka kuni! (${r.cleaning_days.length} kunlik) • +15 ball`
+      : `⏳ Keyingi: ${state.next_cleaning_label} (${state.days_until_cleaning} kun qoldi) • +15 ball`;
 
-    const pendingGroceries = state.groceries.filter(g => !g.is_done).length;
-    document.getElementById("stat-members").innerText = state.members.length;
-    document.getElementById("stat-groceries").innerText = pendingGroceries;
-    document.getElementById("stat-done").innerText = state.today_done_count || 0;
-
-    // Ovqat kartasi
-    const cs = state.completed_status || { cooking_ids: [], grocery_ids: [], cleaning_ids: [] };
-    document.getElementById("today-cooking-box").innerHTML = state.today_cooking
-      ? `<div onclick="openMemberModal(${state.today_cooking.id})" class="cursor-pointer flex items-center gap-2.5">${avatarHtml(state.today_cooking)}<span class="font-bold text-sm text-white truncate underline decoration-amber-400/40">${escHtml(state.today_cooking.name)}</span></div>`
-      : `<p class="text-xs text-slate-500 py-2">A’zo qo‘shing</p>`;
-    const cBtn = document.getElementById("btn-done-cooking");
-    if (state.today_cooking && cs.cooking_ids.includes(state.today_cooking.id)) {
-      cBtn.disabled = true;
-      cBtn.innerText = "✅ Bajarildi";
-      cBtn.className = "w-full py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 font-bold text-xs";
-    } else {
-      cBtn.disabled = false;
-      cBtn.innerText = "✅ Bajardim";
-      cBtn.className = "btn-tap w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-md shadow-amber-500/20";
-    }
-    document.getElementById("next-cooking-label").innerText = state.next_cooking ? `Keyingi: ${state.next_cooking.name}` : "";
-
-    // Produkta kartasi
-    document.getElementById("today-grocery-box").innerHTML = state.today_grocery
-      ? `<div onclick="openMemberModal(${state.today_grocery.id})" class="cursor-pointer flex items-center gap-2.5">${avatarHtml(state.today_grocery)}<span class="font-bold text-sm text-white truncate underline decoration-emerald-400/40">${escHtml(state.today_grocery.name)}</span></div>`
-      : `<p class="text-xs text-slate-500 py-2">A’zo qo‘shing</p>`;
-    const gBtn = document.getElementById("btn-done-grocery");
-    if (state.today_grocery && cs.grocery_ids.includes(state.today_grocery.id)) {
-      gBtn.disabled = true;
-      gBtn.innerText = "✅ Bajarildi";
-      gBtn.className = "w-full py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 font-bold text-xs";
-    } else {
-      gBtn.disabled = false;
-      gBtn.innerText = "✅ Bajardim";
-      gBtn.className = "btn-tap w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-500/20";
-    }
-    document.getElementById("next-grocery-label").innerText = state.next_grocery ? `Keyingi hafta: ${state.next_grocery.name}` : "";
-
-    // Uborka taqsimoti
-    document.getElementById("cleaning-schedule-list").innerHTML = state.cleaning_schedule.length
-      ? state.cleaning_schedule.map((item, idx) => {
-        const isDone = cs.cleaning_ids.includes(item.member.id);
-        return `
-        <div class="flex items-center justify-between bg-slate-900/70 border border-white/5 p-3 rounded-2xl gap-2">
-          <div onclick="openMemberModal(${item.member.id})" class="cursor-pointer flex items-center gap-2.5 min-w-0 flex-1">
-            ${avatarHtml(item.member, "w-10 h-10")}
-            <div class="min-w-0">
-              <p class="text-sm font-bold text-white truncate">${escHtml(item.member.name)}</p>
-              <p class="text-xs text-violet-300 truncate">${item.task_num}. ${escHtml(item.task)}</p>
+  const ubList = document.getElementById("uborkaList");
+  if (!state.cleaning_schedule.length) {
+    ubList.innerHTML = `<div class="list-sub" style="text-align:center; padding:10px;">Uborka ishlari yoki a'zolar qo'shilmagan.</div>`;
+  } else {
+    ubList.innerHTML = state.cleaning_schedule.map(item => {
+      const m = item.member;
+      const done = state.completed_status.cleaning_ids.includes(m.id);
+      return `
+        <div class="list-item">
+          <div class="list-main" onclick="openProfile(${m.id})" style="cursor:pointer;">
+            ${avatarHTML(m)}
+            <div class="list-text">
+              <div class="list-title">${m.name} ${m.status === 'at_home' ? '<span style="font-size:10px; color:#fbbf24;">🏡</span>' : ''}</div>
+              <div class="list-sub">${item.task_num}. ${item.task}</div>
             </div>
           </div>
-          ${isDone
-            ? `<button disabled class="shrink-0 bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs px-3 py-2 rounded-xl font-bold">✅ Bajarildi</button>`
-            : `<button onclick="completeCleaning(${idx}, this)" class="btn-tap shrink-0 bg-violet-600 hover:bg-violet-500 text-white text-xs px-3 py-2 rounded-xl font-bold shadow-md shadow-violet-600/20">✅ +15</button>`
-          }
-        </div>`;
-      }).join("")
-      : `<p class="text-xs text-slate-400 text-center py-4 bg-slate-900/50 rounded-2xl">Hali a’zolar yoki uborka ishlari kiritilmagan</p>`;
-
-    // Bozorlik ro'yxati
-    const totalG = state.groceries.length;
-    const doneG = state.groceries.filter(g => g.is_done).length;
-    document.getElementById("grocery-progress").style.width = totalG ? `${Math.round((doneG / totalG) * 100)}%` : "0%";
-    document.getElementById("grocery-list").innerHTML = totalG
-      ? state.groceries.map(g => `
-        <div class="flex items-center justify-between bg-slate-900/70 border border-white/5 px-3.5 py-2.5 rounded-2xl">
-          <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
-            <input type="checkbox" ${g.is_done ? "checked" : ""} onchange="toggleGrocery(${g.id})" class="w-4 h-4 accent-emerald-500 rounded shrink-0">
-            <span class="text-sm truncate ${g.is_done ? "line-through text-slate-500" : "text-white font-medium"}">${escHtml(g.title)}</span>
-          </label>
-          <button onclick="delGrocery(${g.id})" class="btn-tap text-rose-400/80 hover:text-rose-400 text-xs px-2 py-1">✕</button>
-        </div>`).join("")
-      : `<p class="text-xs text-slate-500 text-center py-4">Bozorlik ro‘yxati bo‘sh</p>`;
-
-    // Uborka ishlari (⬆️ ⬇️ bilan)
-    document.getElementById("cleaning-tasks-list").innerHTML = state.cleaning_tasks.length
-      ? state.cleaning_tasks.map((c, idx) => `
-        <div class="flex items-center justify-between bg-slate-900/70 border border-white/5 px-3 py-2.5 rounded-2xl gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 h-6 rounded-lg bg-violet-500/20 text-violet-300 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
-            <span class="text-sm text-white truncate">${escHtml(c.title)}</span>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button onclick="moveCleaningTask(${c.id}, -1)" ${idx === 0 ? "disabled" : ""} class="btn-tap w-7 h-7 rounded-lg bg-slate-800 text-slate-200 text-[10px] font-bold disabled:opacity-25">▲</button>
-            <button onclick="moveCleaningTask(${c.id}, 1)" ${idx === state.cleaning_tasks.length - 1 ? "disabled" : ""} class="btn-tap w-7 h-7 rounded-lg bg-slate-800 text-slate-200 text-[10px] font-bold disabled:opacity-25">▼</button>
-            <button onclick="delCleaning(${c.id})" class="btn-tap w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold">✕</button>
-          </div>
-        </div>`).join("")
-      : `<p class="text-xs text-slate-500 text-center py-4">Uborka ishlari hali qo‘shilmagan</p>`;
-
-    // ALOHIDA NAVBAT KETMA-KETLIGI (▲ ▼ TUGMALI)
-    const renderEditableQueue = (arr, category, color, firstLabel, suffixLabel = "") => arr.length
-      ? arr.map((m, idx) => `
-        <div class="flex items-center justify-between bg-slate-900/75 border border-white/5 px-3 py-2.5 rounded-2xl gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-xs font-extrabold w-5 text-center shrink-0 ${idx === 0 ? color : "text-slate-500"}">${idx + 1}</span>
-            ${avatarHtml(m, "w-8 h-8")}
-            <div class="min-w-0">
-              <p class="text-sm font-bold text-white truncate">${escHtml(m.name)}</p>
-              ${idx === 0 && firstLabel ? `<p class="text-[10px] font-semibold ${color}">${firstLabel}</p>` : (suffixLabel ? `<p class="text-[10px] text-slate-500">${idx + 1}-${suffixLabel}</p>` : "")}
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="moveQueue('${category}', ${m.id}, -1)" ${idx === 0 ? "disabled" : ""} class="btn-tap w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold disabled:opacity-25">▲</button>
-            <button onclick="moveQueue('${category}', ${m.id}, 1)" ${idx === arr.length - 1 ? "disabled" : ""} class="btn-tap w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold disabled:opacity-25">▼</button>
-          </div>
-        </div>`).join("")
-      : `<p class="text-xs text-slate-500 text-center py-3">Avval A’zolar bo‘limidan odam qo‘shing</p>`;
-
-    document.getElementById("full-cooking-queue").innerHTML = renderEditableQueue(state.cooking_queue || [], "cooking", "text-amber-400", "Bugungi navbat");
-    document.getElementById("full-grocery-queue").innerHTML = renderEditableQueue(state.grocery_queue || [], "grocery", "text-emerald-400", "Shu haftalik navbat", "hafta");
-    document.getElementById("full-cleaning-queue").innerHTML = renderEditableQueue(state.cleaning_queue || [], "cleaning", "text-violet-400", "");
-
-    // A'zolar sahifasi
-    document.getElementById("members-count-badge").innerText = `${state.members.length} kishi`;
-    document.getElementById("members-list").innerHTML = state.members.length
-      ? state.members.map(m => `
-        <div class="flex items-center justify-between bg-slate-900/70 border border-white/5 p-3 rounded-2xl">
-          <div onclick="openMemberModal(${m.id})" class="cursor-pointer flex items-center gap-3 min-w-0 flex-1">
-            ${avatarHtml(m, "w-11 h-11")}
-            <div class="min-w-0">
-              <p class="text-sm font-bold text-white truncate">${escHtml(m.name)}</p>
-              <p class="text-[11px] text-slate-400">🏆 <span class="text-amber-400 font-semibold">${m.points || 0} ball</span> • Profilni ko‘rish →</p>
-            </div>
-          </div>
-          <button onclick="confirmDelMember(${m.id}, '${escHtml(m.name)}')" class="btn-tap bg-rose-500/15 text-rose-400 text-xs font-bold px-3 py-1.5 rounded-xl">O‘chirish</button>
-        </div>`).join("")
-      : `<p class="text-xs text-slate-500 text-center py-4">Hali a’zolar qo‘shilmagan</p>`;
-
-    // Reyting Podium
-    const lb = state.leaderboard || [];
-    const podiumBox = document.getElementById("podium-box");
-    if (lb.length >= 1) {
-      const pCard = (m, rank, medal, hClass, borderClass) => m ? `
-        <div class="flex flex-col items-center">
-          <div class="relative mb-1.5">
-            ${avatarHtml(m, rank === 1 ? "w-14 h-14" : "w-11 h-11")}
-            <span class="absolute -bottom-1 -right-1 text-base">${medal}</span>
-          </div>
-          <p class="text-xs font-bold text-white truncate max-w-[85px]">${escHtml(m.name)}</p>
-          <div class="w-full ${hClass} mt-1.5 rounded-t-2xl bg-slate-900/90 border-t-2 ${borderClass} flex flex-col items-center justify-center">
-            <span class="text-xs font-extrabold text-amber-300">${m.points || 0}</span>
-            <span class="text-[10px] text-slate-500">ball</span>
-          </div>
-        </div>` : `<div></div>`;
-      podiumBox.innerHTML =
-        pCard(lb[1], 2, "🥈", "h-14", "border-slate-400") +
-        pCard(lb[0], 1, "🥇", "h-20", "border-amber-400") +
-        pCard(lb[2], 3, "🥉", "h-12", "border-orange-500");
-    } else {
-      podiumBox.innerHTML = "";
-    }
-
-    document.getElementById("leaderboard-list").innerHTML = lb.length
-      ? lb.map((m, idx) => `
-        <div class="flex items-center justify-between bg-slate-900/70 border border-white/5 p-3 rounded-2xl">
-          <div class="flex items-center gap-3">
-            <span class="text-xs font-extrabold w-6 text-center text-slate-400">#${idx + 1}</span>
-            ${avatarHtml(m, "w-9 h-9")}
-            <span class="text-sm font-bold text-white">${escHtml(m.name)}</span>
-          </div>
-          <span class="bg-amber-500/15 border border-amber-500/30 text-amber-300 font-extrabold text-xs px-3 py-1 rounded-full">${m.points || 0} ball</span>
-        </div>`).join("")
-      : `<p class="text-xs text-slate-500 text-center py-3">Hozircha reyting bo‘sh</p>`;
-
-    document.getElementById("recent-logs-list").innerHTML = state.recent_logs.length
-      ? state.recent_logs.map(l => `
-        <div class="flex justify-between items-center bg-slate-900/60 border border-white/5 px-3.5 py-2.5 rounded-2xl">
-          <div class="min-w-0 pr-2">
-            <p class="font-bold text-white truncate">${escHtml(l.member_name)}</p>
-            <p class="text-[11px] text-slate-400 truncate">${escHtml(l.task_title)}</p>
-          </div>
-          <div class="text-right shrink-0">
-            <span class="text-emerald-400 font-extrabold">+${l.points}</span>
-            <p class="text-[10px] text-slate-500">${escHtml(l.time)}</p>
-          </div>
-        </div>`).join("")
-      : `<p class="text-slate-500 text-center py-3">Hali bajarilgan ishlar qayd etilmagan</p>`;
+          <button class="btn btn-sm ${done ? 'btn-done' : 'btn-primary'}" ${done ? 'disabled' : ''} onclick="completeCleaning(${m.id}, '${item.task.replace(/'/g, "\'")}')">
+            ${done ? '✅' : '✅ +15'}
+          </button>
+        </div>
+      `;
+    }).join("");
   }
 
-  function switchPage(name, btn) {
-    document.querySelectorAll(".page-view").forEach(el => el.classList.add("hidden"));
-    document.getElementById("page-" + name).classList.remove("hidden");
-    document.querySelectorAll(".nav-btn").forEach(b => {
-      b.classList.remove("text-indigo-400", "font-bold");
-      b.classList.add("text-slate-400", "font-semibold");
+  renderGroceries();
+  renderCleaningTasks();
+  renderDayChips();
+  renderQueues();
+  renderMembers();
+  renderRatingAndStats();
+  renderBossSelects();
+}
+
+function renderGroceries() {
+  const box = document.getElementById("groceryList");
+  if (!state.groceries.length) {
+    box.innerHTML = `<div class="list-sub" style="text-align:center; padding:12px;">Ro'yxat bo'sh 🛒</div>`;
+    return;
+  }
+  box.innerHTML = state.groceries.map(g => `
+    <div class="list-item">
+      <div class="list-main" onclick="toggleGrocery(${g.id})" style="cursor:pointer;">
+        <span style="font-size:18px;">${g.is_done ? '✅' : '⬜'}</span>
+        <div class="list-title" style="${g.is_done ? 'text-decoration:line-through; color:var(--muted);' : ''}">${g.title}</div>
+      </div>
+      <button class="btn btn-ghost btn-xs" onclick="deleteGrocery(${g.id})">✕</button>
+    </div>
+  `).join("");
+}
+
+function renderCleaningTasks() {
+  const box = document.getElementById("cleaningTasksList");
+  const isBoss = state.is_boss;
+  if (!state.cleaning_tasks.length) {
+    box.innerHTML = `<div class="list-sub" style="text-align:center; padding:12px;">Uborka ishlari yo'q</div>`;
+    return;
+  }
+  box.innerHTML = state.cleaning_tasks.map((t, i) => `
+    <div class="list-item">
+      <div class="list-main">
+        <span style="font-weight:800; color:#a5b4fc;">#${i+1}</span>
+        <div class="list-title">${t.title}</div>
+      </div>
+      ${isBoss ? `
+        <div style="display:flex; gap:4px;">
+          <button class="btn btn-ghost btn-xs" onclick="moveCleaningTask(${t.id}, -1)">↑</button>
+          <button class="btn btn-ghost btn-xs" onclick="moveCleaningTask(${t.id}, 1)">↓</button>
+          <button class="btn btn-rose btn-xs" onclick="deleteCleaning(${t.id})">✕</button>
+        </div>
+      ` : ''}
+    </div>
+  `).join("");
+}
+
+function renderDayChips() {
+  const isBoss = state.is_boss;
+  document.getElementById("cookDayChips").innerHTML = DAY_SHORT.map((d, i) =>
+    `<div class="day-chip ${editCookingDays.includes(i) ? 'on' : ''}" onclick="${isBoss ? `toggleDay('cook', ${i})` : ''}">${d}</div>`
+  ).join("");
+  document.getElementById("cleanDayChips").innerHTML = DAY_SHORT.map((d, i) =>
+    `<div class="day-chip ${editCleaningDays.includes(i) ? 'on' : ''}" onclick="${isBoss ? `toggleDay('clean', ${i})` : ''}">${d}</div>`
+  ).join("");
+}
+
+function toggleDay(type, idx) {
+  let arr = type === 'cook' ? editCookingDays : editCleaningDays;
+  if (arr.includes(idx)) {
+    if (arr.length > 1) arr = arr.filter(x => x !== idx);
+  } else {
+    arr.push(idx);
+  }
+  if (type === 'cook') editCookingDays = arr.sort();
+  else editCleaningDays = arr.sort();
+  renderDayChips();
+}
+
+function applyPreset(type, count) {
+  const presets = {
+    1: [1],
+    2: [1, 4],
+    4: [0, 1, 2, 3],
+    5: [0, 1, 2, 3, 4],
+    6: [0, 1, 2, 3, 4, 5],
+    7: [0, 1, 2, 3, 4, 5, 6]
+  };
+  if (type === 'cook') editCookingDays = [...presets[count]];
+  else editCleaningDays = [...presets[count]];
+  renderDayChips();
+}
+
+async function saveScheduleSettings() {
+  try {
+    await api("/api/room/schedule_settings", "POST", {
+      room_code: state.room.code,
+      tg_id: TG_ID,
+      cooking_days: editCookingDays,
+      cleaning_days: editCleaningDays
     });
-    if (btn) {
-      btn.classList.remove("text-slate-400", "font-semibold");
-      btn.classList.add("text-indigo-400", "font-bold");
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function switchSubList(name, btn) {
-    document.querySelectorAll(".sub-view").forEach(el => el.classList.add("hidden"));
-    document.getElementById("sub-" + name).classList.remove("hidden");
-    document.querySelectorAll(".sub-btn").forEach(b => {
-      b.classList.remove("bg-indigo-600", "text-white");
-      b.classList.add("text-slate-400");
-    });
-    if (btn) {
-      btn.classList.remove("text-slate-400");
-      btn.classList.add("bg-indigo-600", "text-white");
-    }
-  }
-
-  function openQueuesDirectly() {
-    switchPage("lists", document.getElementById("nav-lists"));
-    switchSubList("queues", document.getElementById("subbtn-queues"));
-  }
-
-  function copyRoomCode() {
-    if (!state?.room?.code) return;
-    navigator.clipboard?.writeText(state.room.code);
-    showToast(`Kod nusxalandi: ${state.room.code}`, "📋");
-  }
-
-  function handlePhotoUpload(input) {
-    const file = input.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const size = 140;
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext("2d");
-        const minSide = Math.min(img.width, img.height);
-        const sx = (img.width - minSide) / 2;
-        const sy = (img.height - minSide) / 2;
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-        uploadedPhotoBase64 = canvas.toDataURL("image/jpeg", 0.72);
-        const prev = document.getElementById("photo-preview");
-        prev.src = uploadedPhotoBase64;
-        prev.classList.remove("hidden");
-        document.getElementById("photo-placeholder").classList.add("hidden");
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  // ALOHIDA NAVBATNI TEPAGA/PASTGA SURISH
-  async function moveQueue(category, memberId, direction) {
-    const res = await apiFetch("/api/queue/move", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ room_code: state.room.code, category, member_id: memberId, direction })
-    });
-    if (res) {
-      showToast("Tartib o‘zgartirildi", "🔀");
-      loadData();
-    }
-  }
-
-  async function moveCleaningTask(taskId, direction) {
-    const res = await apiFetch("/api/cleaning/move", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ room_code: state.room.code, task_id: taskId, direction })
-    });
-    if (res) {
-      showToast("Uborka tartibi yangilandi", "🧹");
-      loadData();
-    }
-  }
-
-  async function createRoom() {
-    const name = document.getElementById("create-name").value.trim();
-    if (!name) return showToast("Kvartira nomini kiriting", "⚠️");
-    const btn = document.getElementById("btn-create");
-    btn.disabled = true;
-    const res = await apiFetch("/api/room/create", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ name, tg_id: user.id, full_name: user.first_name })
-    });
-    btn.disabled = false;
-    if (res) { document.getElementById("create-name").value = ""; showToast("Kvartira yaratildi!", "🎉"); loadData(); }
-  }
-
-  async function joinRoom() {
-    const code = document.getElementById("join-code").value.trim();
-    if (!code) return showToast("Kodni kiriting", "⚠️");
-    const btn = document.getElementById("btn-join");
-    btn.disabled = true;
-    const res = await apiFetch("/api/room/join", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ code, tg_id: user.id, full_name: user.first_name })
-    });
-    btn.disabled = false;
-    if (res) { document.getElementById("join-code").value = ""; showToast("Kvartiraga qo‘shildingiz!", "🏠"); loadData(); }
-  }
-
-  function confirmLeaveRoom() {
-    openModal("Kvartiradan chiqish", "Hozirgi kvartiradan chiqib, boshqa kodga ulanish yoki yangi kvartira ochish ekraniga qaytasiz.", async () => {
-      const res = await apiFetch("/api/room/leave", {
-        method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ tg_id: user.id })
-      });
-      if (res) { showToast("Kvartiradan chiqdingiz", "🚪"); loadData(); }
-    });
-  }
-
-  async function addMember() {
-    const input = document.getElementById("new-member-name");
-    const name = input.value.trim();
-    if (!name) return showToast("Ismni kiriting", "⚠️");
-    const btn = document.getElementById("btn-add-member");
-    btn.disabled = true;
-    const res = await apiFetch("/api/member/add", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ room_code: state.room.code, name, photo_url: uploadedPhotoBase64 })
-    });
-    btn.disabled = false;
-    if (res) {
-      input.value = "";
-      uploadedPhotoBase64 = "";
-      document.getElementById("member-photo-file").value = "";
-      document.getElementById("photo-preview").classList.add("hidden");
-      document.getElementById("photo-placeholder").classList.remove("hidden");
-      showToast(`${name} qo‘shildi!`, "👤");
-      loadData();
-    }
-  }
-
-  function confirmDelMember(id, name) {
-    openModal("A’zoni o‘chirish", `${name} ro‘yxatdan o‘chirilsinmi?`, async () => {
-      const res = await apiFetch(`/api/member/${id}`, { method: "DELETE" });
-      if (res) { showToast(`${name} o‘chirildi`, "🗑"); loadData(); }
-    });
-  }
-
-  async function addGrocery() {
-    const input = document.getElementById("new-grocery");
-    const title = input.value.trim();
-    if (!title) return showToast("Mahsulot nomini kiriting", "⚠️");
-    const btn = document.getElementById("btn-add-grocery");
-    btn.disabled = true;
-    const res = await apiFetch("/api/grocery/add", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ room_code: state.room.code, title })
-    });
-    btn.disabled = false;
-    if (res) { input.value = ""; loadData(); }
-  }
-
-  async function toggleGrocery(id) { await apiFetch(`/api/grocery/toggle/${id}`, { method: "POST" }); loadData(); }
-  async function delGrocery(id) { await apiFetch(`/api/grocery/${id}`, { method: "DELETE" }); loadData(); }
-  async function clearDoneGroceries() {
-    await apiFetch(`/api/grocery/clear_done/${state.room.code}`, { method: "POST" });
-    showToast("Olingan mahsulotlar tozalandi", "✨");
+    toast("Hafta kunlari saqlandi ✅");
     loadData();
+  } catch (e) { toast(e.message); }
+}
+
+function renderQueues() {
+  const isBoss = state.is_boss;
+  const draw = (elId, list, cat) => {
+    document.getElementById(elId).innerHTML = list.map((m, i) => `
+      <div class="list-item">
+        <div class="list-main">
+          <span style="font-weight:800; color:var(--muted); width:20px;">${i+1}</span>
+          ${avatarHTML(m)}
+          <div class="list-title">${m.name}</div>
+        </div>
+        ${isBoss ? `
+          <div style="display:flex; gap:4px;">
+            <button class="btn btn-ghost btn-xs" onclick="moveQueue('${cat}', ${m.id}, -1)">↑</button>
+            <button class="btn btn-ghost btn-xs" onclick="moveQueue('${cat}', ${m.id}, 1)">↓</button>
+          </div>
+        ` : ''}
+      </div>
+    `).join("");
+  };
+  draw("qCookList", state.cooking_queue, "cooking");
+  draw("qGrocList", state.grocery_queue, "grocery");
+  draw("qCleanList", state.cleaning_queue, "cleaning");
+}
+
+function renderMembers() {
+  document.getElementById("membersCountBadge").textContent = `${state.members.length} kishi`;
+  const box = document.getElementById("membersList");
+  if (!state.members.length) {
+    box.innerHTML = `<div class="list-sub" style="text-align:center; padding:12px;">Hali a'zo qo'shilmagan</div>`;
+    return;
   }
+  box.innerHTML = state.members.map(m => {
+    const isHome = m.status === "at_home";
+    return `
+      <div class="list-item">
+        <div class="list-main" onclick="openProfile(${m.id})" style="cursor:pointer;">
+          ${avatarHTML(m)}
+          <div class="list-text">
+            <div class="list-title">${m.name}</div>
+            <div class="list-sub">🏆 ${m.points || 0} ball • Profilni ko'rish →</div>
+          </div>
+        </div>
+        <button class="status-pill ${isHome ? 'at_home' : 'in_apt'}" onclick="toggleMemberStatus(${m.id}, '${isHome ? 'in_apt' : 'at_home'}')">
+          ${isHome ? '🏡 Uyida' : '🏠 Kvda'}
+        </button>
+      </div>
+    `;
+  }).join("");
+}
 
-  async function addCleaning() {
-    const input = document.getElementById("new-cleaning");
-    const title = input.value.trim();
-    if (!title) return showToast("Ish nomini kiriting", "⚠️");
-    const btn = document.getElementById("btn-add-cleaning");
-    btn.disabled = true;
-    const res = await apiFetch("/api/cleaning/add", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ room_code: state.room.code, title })
-    });
-    btn.disabled = false;
-    if (res) { input.value = ""; showToast("Uborka ishi qo‘shildi", "🧹"); loadData(); }
-  }
+function openProfile(memberId) {
+  const m = state.members.find(x => x.id === memberId);
+  if (!m) return;
+  const sch = state.member_schedules[String(memberId)] || {};
+  const isHome = m.status === "at_home";
+  const st = m.stats || { cooking: 0, grocery: 0, cleaning: 0, total: 0 };
 
-  async function delCleaning(id) { await apiFetch(`/api/cleaning/${id}`, { method: "DELETE" }); loadData(); }
+  const cookText = sch.cooking
+    ? (sch.cooking.days_left === 0 ? `🔥 BUGUN (${sch.cooking.date})` : `⏳ ${sch.cooking.days_left} kun qoldi (${sch.cooking.weekday}, ${sch.cooking.date})`)
+    : "—";
+  const grocText = sch.grocery
+    ? (sch.grocery.days_left === 0 ? `🔥 BUGUN (${sch.grocery.date})` : `⏳ ${sch.grocery.days_left} kun qoldi (${sch.grocery.weekday}, ${sch.grocery.date})`)
+    : "—";
+  const cleanText = sch.cleaning
+    ? `${sch.cleaning.task} (${sch.cleaning.days_left === 0 ? 'BUGUN' : sch.cleaning.days_left + ' kun, ' + sch.cleaning.weekday})`
+    : "—";
 
-  async function shift(category) {
-    const res = await apiFetch("/api/shift", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ room_code: state.room.code, category })
-    });
-    if (res) { showToast("Navbat pastga surildi ↓", "🔄"); loadData(); }
-  }
+  document.getElementById("profileContent").innerHTML = `
+    <div style="display:flex; align-items:center; gap:14px; margin-bottom:16px;">
+      <label style="cursor:pointer; position:relative;">
+        ${avatarHTML(m, "lg")}
+        <span style="position:absolute; bottom:-4px; right:-4px; background:var(--primary); border-radius:999px; font-size:11px; padding:2px 5px;">📷</span>
+        <input type="file" accept="image/*" style="display:none;" onchange="handlePhotoSelect(event, ${m.id})">
+      </label>
+      <div style="flex:1;">
+        <div style="font-size:19px; font-weight:800;">${m.name}</div>
+        <div style="font-size:12.5px; color:#fcd34d; font-weight:700; margin-top:2px;">🏆 ${m.points || 0} ball</div>
+        <div style="margin-top:8px;">
+          <button class="status-pill ${isHome ? 'at_home' : 'in_apt'}" onclick="toggleMemberStatus(${m.id}, '${isHome ? 'in_apt' : 'at_home'}', true)">
+            ${isHome ? '🏡 Uyiga qaytgan (o'zgartirish)' : '🏠 Kvda (o'zgartirish)'}
+          </button>
+        </div>
+      </div>
+    </div>
 
-  async function completeToday(category, btn) {
-    const member = category === "cooking" ? state.today_cooking : state.today_grocery;
-    if (!member) return showToast("Avval a’zo qo‘shing", "⚠️");
-    btn.disabled = true;
-    const title = category === "cooking" ? "Ovqat pishirish" : "Haftalik produkta";
-    const res = await apiFetch("/api/task/complete", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ room_code: state.room.code, member_id: member.id, category, task_title: title, points: 10 })
-    });
-    btn.disabled = false;
-    if (res) { const when = category === "cooking" ? "kun tugagach" : "hafta tugagach"; showToast(`${member.name} +10 ball! Navbat ${when} o‘tadi`, "🏆"); loadData(); }
-  }
+    <div class="card" style="padding:12px; margin-bottom:12px;">
+      <div style="font-size:12.5px; font-weight:800; margin-bottom:8px; color:#a5b4fc;">📅 Keyingi navbatlari</div>
+      <div class="list-sub" style="margin-bottom:6px; font-size:12.5px; color:var(--text);">🍳 <b>Ovqat:</b> ${cookText}</div>
+      <div class="list-sub" style="margin-bottom:6px; font-size:12.5px; color:var(--text);">🛒 <b>Produkta:</b> ${grocText}</div>
+      <div class="list-sub" style="font-size:12.5px; color:var(--text);">🧹 <b>Uborka:</b> ${cleanText}</div>
+    </div>
 
-  async function completeCleaning(idx, btn) {
-    const item = state.cleaning_schedule[idx];
-    if (!item) return;
-    btn.disabled = true;
-    const res = await apiFetch("/api/task/complete", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ room_code: state.room.code, member_id: item.member.id, category: "cleaning", task_title: "Uborka: " + item.task, points: 15 })
-    });
-    btn.disabled = false;
-    if (res) { showToast(`${item.member.name} +15 ball oldi!`, "🧹"); loadData(); }
-  }
+    <div class="metrics-grid" style="margin-bottom:12px;">
+      <div class="metric-box"><div class="metric-lbl">Jami</div><div class="metric-val">${st.total}</div></div>
+      <div class="metric-box"><div class="metric-lbl">🍳 Ovqat</div><div class="metric-val" style="color:#fbbf24;">${st.cooking}</div></div>
+      <div class="metric-box"><div class="metric-lbl">🛒 Prod</div><div class="metric-val" style="color:#34d399;">${st.grocery}</div></div>
+      <div class="metric-box"><div class="metric-lbl">🧹 Uborka</div><div class="metric-val" style="color:#a5b4fc;">${st.cleaning}</div></div>
+    </div>
 
-  async function sendComplaint() {
-    const input = document.getElementById("complaint-text");
-    const text = input.value.trim();
-    if (!text) return showToast("Xabar matnini yozing", "⚠️");
-    const btn = document.getElementById("btn-complaint");
-    btn.disabled = true;
-    const res = await apiFetch("/api/complaint", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ room_code: state.room.code, text })
-    });
-    btn.disabled = false;
-    if (res) { input.value = ""; showToast(`Anonim xabar ${res.sent} kishiga yuborildi`, "🕵️‍♂️"); }
-  }
+    ${state.is_boss ? `<button class="btn btn-rose" onclick="deleteMember(${m.id})">🗑️ A'zoni o'chirish (Boss)</button>` : ''}
+  `;
+  document.getElementById("profileModal").classList.add("open");
+}
 
-  async function unlockAdmin() {
-    const pass = document.getElementById("admin-pass-input").value.trim();
-    if (!pass) return showToast("Parolni kiriting", "⚠️");
-    const data = await apiFetch("/api/admin/data", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ room_code: state.room.code, password: pass })
-    });
-    if (!data) return;
-    savedAdminPass = pass;
-    document.getElementById("admin-lock-box").classList.add("hidden");
-    document.getElementById("admin-content-box").classList.remove("hidden");
-    document.getElementById("admin-user-count").innerText = data.users.length;
-    document.getElementById("admin-task-count").innerText = data.total_tasks;
+function closeProfile() {
+  document.getElementById("profileModal").classList.remove("open");
+}
 
-    const mapCat = { cooking: "🍳 Ovqat", grocery: "🛒 Bozorlik", cleaning: "🧹 Uborka" };
-    const statDict = {};
-    (data.stats || []).forEach(s => statDict[s.category] = s.cnt);
-    document.getElementById("admin-stats-box").innerHTML = ["cooking", "grocery", "cleaning"].map(k => `
-      <div class="bg-slate-900/70 p-2 rounded-xl border border-white/5">
-        <p class="text-slate-400">${mapCat[k]}</p>
-        <p class="text-sm font-bold text-white mt-0.5">${statDict[k] || 0}</p>
-      </div>`).join("");
+function renderRatingAndStats() {
+  const lb = state.leaderboard || [];
+  // Podium
+  const pod = document.getElementById("podiumBox");
+  const p1 = lb[0], p2 = lb[1], p3 = lb[2];
+  const makeCol = (m, cls, medal) => m ? `
+    <div class="podium-col ${cls}" onclick="openProfile(${m.id})" style="cursor:pointer;">
+      ${avatarHTML(m)}
+      <div style="font-size:12px; font-weight:700; margin-top:5px;">${m.name}</div>
+      <div class="podium-stand">
+        <div style="font-size:16px;">${medal}</div>
+        <div style="font-size:16px; font-weight:800;">${m.points || 0}</div>
+        <div style="font-size:10px; color:var(--muted);">ball</div>
+      </div>
+    </div>` : `<div></div>`;
+  pod.innerHTML = makeCol(p2, "podium-2", "🥈") + makeCol(p1, "podium-1", "🥇") + makeCol(p3, "podium-3", "🥉");
 
-    document.getElementById("admin-users-list").innerHTML = data.users.map(u => `
-      <div class="bg-slate-900/70 px-3 py-2 rounded-xl flex justify-between border border-white/5">
-        <span class="font-medium text-white">${escHtml(u.full_name || "Noma’lum")}</span>
-        <span class="text-slate-400">${u.username ? "@"+escHtml(u.username) : u.tg_id}</span>
-      </div>`).join("");
-    showToast("Admin panel ochildi", "🔓");
-  }
+  document.getElementById("leaderboardList").innerHTML = lb.map((m, i) => `
+    <div class="list-item" onclick="openProfile(${m.id})" style="cursor:pointer;">
+      <div class="list-main">
+        <span style="font-weight:800; color:var(--muted); width:24px;">#${i+1}</span>
+        ${avatarHTML(m)}
+        <div class="list-title">${m.name}</div>
+      </div>
+      <span class="boss-pill">${m.points || 0} ball</span>
+    </div>
+  `).join("");
 
-  function confirmResetPoints() {
-    openModal("Reytingni nolga tushirish", "Barcha a’zolarning ballari va bajarilgan ishlar tarixi nolga tushiriladi. Davom etasizmi?", async () => {
-      const res = await apiFetch("/api/admin/reset_points", {
-        method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ room_code: state.room.code, password: savedAdminPass })
-      });
-      if (res) { showToast("Reyting yangilandi!", "🔄"); loadData(); }
-    });
-  }
+  // Statistika
+  const rt = state.room_totals || { total: 0, cooking: 0, grocery: 0, cleaning: 0 };
+  document.getElementById("stTotal").textContent = rt.total;
+  document.getElementById("stCook").textContent = rt.cooking;
+  document.getElementById("stGroc").textContent = rt.grocery;
+  document.getElementById("stClean").textContent = rt.cleaning;
 
-  
-  let activeProfileMemberId = null;
+  const maxTasks = Math.max(1, ...lb.map(m => (m.stats?.total || 0)));
+  document.getElementById("memberStatsList").innerHTML = lb.map(m => {
+    const st = m.stats || { cooking: 0, grocery: 0, cleaning: 0, total: 0 };
+    const pct = Math.round((st.total / maxTasks) * 100);
+    return `
+      <div style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+          <span>${m.name}</span>
+          <span style="color:var(--muted); font-size:11.5px;">🍳${st.cooking} • 🛒${st.grocery} • 🧹${st.cleaning} (${st.total} ta)</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      </div>
+    `;
+  }).join("");
 
-  function openMemberModal(memberId) {
-    const m = (state?.members || []).find(x => x.id === memberId);
-    if (!m) return;
-    activeProfileMemberId = memberId;
+  const logs = state.recent_logs || [];
+  document.getElementById("recentLogsList").innerHTML = logs.length ? logs.map(l => `
+    <div class="list-item">
+      <div class="list-text">
+        <div class="list-title">${l.member_name} — <span style="color:#a5b4fc;">${l.task_title}</span></div>
+        <div class="list-sub">${l.time}</div>
+      </div>
+      <span style="color:#34d399; font-weight:800; font-size:12px;">+${l.points}</span>
+    </div>
+  `).join("") : `<div class="list-sub" style="text-align:center;">Hali tarix bo'sh</div>`;
+}
 
-    document.getElementById("mp-avatar").innerHTML = avatarHtml(m, "w-14 h-14");
-    document.getElementById("mp-name").innerText = m.name;
-    document.getElementById("mp-points").innerText = `🏆 ${m.points || 0} ball`;
+function renderBossSelects() {
+  const opts = (state.room_users || []).map(u =>
+    `<option value="${u.tg_id}" ${u.tg_id === state.room.boss_tg_id ? 'selected' : ''}>${u.full_name} ${u.username ? '(@'+u.username+')' : ''}</option>`
+  ).join("");
+  document.getElementById("bossSelect").innerHTML = opts;
+  document.getElementById("adminBossSelect").innerHTML = opts;
+}
 
-    // Ovqat navbati (necha kundan keyin)
-    const cIdx = (state.cooking_queue || []).findIndex(x => x.id === memberId);
-    if (cIdx === 0) {
-      document.getElementById("mp-cooking").innerText = "Bugun sizning navbatingiz!";
-      document.getElementById("mp-cooking-badge").innerText = "Bugun";
-    } else if (cIdx === 1) {
-      document.getElementById("mp-cooking").innerText = "Ertaga ovqat qilasiz";
-      document.getElementById("mp-cooking-badge").innerText = "1 kun qoldi";
-    } else if (cIdx > 1) {
-      document.getElementById("mp-cooking").innerText = `${cIdx} kundan keyin`;
-      document.getElementById("mp-cooking-badge").innerText = `${cIdx} kun`;
-    } else {
-      document.getElementById("mp-cooking").innerText = "Navbatda yo‘q";
-      document.getElementById("mp-cooking-badge").innerText = "—";
-    }
+// --- ACTIONS ---
+async function createRoom() {
+  const name = document.getElementById("newRoomName").value.trim();
+  if (!name) return toast("Kvartira nomini kiriting!");
+  try {
+    await api("/api/room/create", "POST", { name, tg_id: TG_ID, full_name: FULL_NAME });
+    toast("Kvartira yaratildi! 👑");
+    loadData();
+  } catch (e) { toast(e.message); }
+}
 
-    // Produkta navbati (haftalik + taxminiy qolgan kunlar)
-    const gIdx = (state.grocery_queue || []).findIndex(x => x.id === memberId);
-    const daysMon = state.days_until_monday || 7;
-    if (gIdx === 0) {
-      document.getElementById("mp-grocery").innerText = "Shu hafta sizning navbatingiz!";
-      document.getElementById("mp-grocery-badge").innerText = "Shu hafta";
-    } else if (gIdx > 0) {
-      const approxDays = daysMon + (gIdx - 1) * 7;
-      document.getElementById("mp-grocery").innerText = `${gIdx} haftadan keyin`;
-      document.getElementById("mp-grocery-badge").innerText = `${approxDays} kun qoldi`;
-    } else {
-      document.getElementById("mp-grocery").innerText = "Navbatda yo‘q";
-      document.getElementById("mp-grocery-badge").innerText = "—";
-    }
+async function joinRoom() {
+  const code = document.getElementById("joinRoomCode").value.trim().toUpperCase();
+  if (!code) return toast("Kodni kiriting!");
+  try {
+    await api("/api/room/join", "POST", { code, tg_id: TG_ID, full_name: FULL_NAME });
+    toast("Kvartiraga qo'shildingiz! 🎉");
+    loadData();
+  } catch (e) { toast(e.message); }
+}
 
-    // Uborka ishi
-    const clItem = (state.cleaning_schedule || []).find(x => x.member.id === memberId);
-    const clDone = (state.completed_status?.cleaning_ids || []).includes(memberId);
-    const clBadge = document.getElementById("mp-cleaning-badge");
-    if (clItem) {
-      document.getElementById("mp-cleaning").innerText = `${clItem.task_num}. ${clItem.task}`;
-      if (clDone) {
-        clBadge.innerText = "✅ Bajarildi";
-        clBadge.className = "shrink-0 text-[10px] px-2.5 py-1 rounded-full font-bold bg-emerald-500/20 text-emerald-300";
-      } else {
-        clBadge.innerText = "⏳ Kutilmoqda";
-        clBadge.className = "shrink-0 text-[10px] px-2.5 py-1 rounded-full font-bold bg-violet-500/20 text-violet-300";
-      }
-    } else {
-      document.getElementById("mp-cleaning").innerText = "Uborka ishi biriktirilmagan";
-      clBadge.innerText = "—";
-      clBadge.className = "shrink-0 text-[10px] px-2.5 py-1 rounded-full font-bold bg-slate-800 text-slate-400";
-    }
-
-    document.getElementById("member-modal").classList.remove("hidden");
-  }
-
-  function closeMemberModal() {
-    document.getElementById("member-modal").classList.add("hidden");
-    activeProfileMemberId = null;
-  }
-
-  function updateExistingMemberPhoto(input) {
-    const file = input.files?.[0];
-    if (!file || !activeProfileMemberId) return;
-    showToast("Rasm yuklanmoqda...", "⏳");
-    const reader = new FileReader();
-    reader.onerror = () => {
-      input.value = "";
-      showToast("Rasmni o‘qib bo‘lmadi", "⚠️");
-    };
-    reader.onload = e => {
-      const img = new Image();
-      img.onerror = () => {
-        input.value = "";
-        showToast("Bu rasm formati ochilmadi, boshqa rasm tanlang", "⚠️");
-      };
-      img.onload = async () => {
-        try {
-          const canvas = document.createElement("canvas");
-          const size = 140;
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext("2d");
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          const b64 = canvas.toDataURL("image/jpeg", 0.72);
-          const res = await apiFetch("/api/member/photo", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({ member_id: activeProfileMemberId, photo_url: b64 })
-          });
-          input.value = "";
-          if (res) {
-            showToast("Rasm yangilandi!", "📷");
-            await loadData();
-            openMemberModal(activeProfileMemberId);
-          }
-        } catch (err) {
-          input.value = "";
-          showToast("Rasmni saqlashda xatolik yuz berdi", "⚠️");
-        }
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
+async function leaveRoom() {
+  if (!confirm("Kvartiradan chiqmoqchimisiz?")) return;
+  await api("/api/room/leave", "POST", { tg_id: TG_ID });
   loadData();
+}
+
+function copyCode() {
+  navigator.clipboard?.writeText(state.room.code);
+  toast(`Kod nusxalandi: ${state.room.code}`);
+}
+
+async function completeMain(cat) {
+  const m = cat === "cooking" ? state.today_cooking : state.today_grocery;
+  if (!m) return;
+  try {
+    await api("/api/task/complete", "POST", {
+      room_code: state.room.code, member_id: m.id, category: cat,
+      task_title: cat === "cooking" ? "Ovqat tayyorladi" : "Produkta olib keldi", points: 10
+    });
+    toast(`+10 ball qo'shildi! 🎉`);
+    loadData();
+  } catch (e) { toast(e.message); }
+}
+
+async function completeCleaning(memberId, taskTitle) {
+  try {
+    await api("/api/task/complete", "POST", {
+      room_code: state.room.code, member_id: memberId, category: "cleaning",
+      task_title: `Uborka: ${taskTitle}`, points: 15
+    });
+    toast(`+15 ball qo'shildi! 🧹`);
+    loadData();
+  } catch (e) { toast(e.message); }
+}
+
+async function shiftQueue(cat) {
+  try {
+    await api("/api/shift", "POST", { room_code: state.room.code, category: cat, tg_id: TG_ID });
+    toast("Navbat tepadan pastga surildi ↓");
+    loadData();
+  } catch (e) { toast(e.message); }
+}
+
+async function moveQueue(cat, memberId, dir) {
+  try {
+    await api("/api/queue/move", "POST", { room_code: state.room.code, category: cat, member_id: memberId, direction: dir, tg_id: TG_ID });
+    loadData();
+  } catch (e) { toast(e.message); }
+}
+
+async function toggleMemberStatus(memberId, newStatus, reopenModal = false) {
+  try {
+    await api("/api/member/status", "POST", { member_id: memberId, status: newStatus });
+    toast(newStatus === "in_apt" ? "🏠 Kvda deb belgilandi" : "🏡 Uyiga qaytgan deb belgilandi");
+    await loadData();
+    if (reopenModal) openProfile(memberId);
+  } catch (e) { toast(e.message); }
+}
+
+function handlePhotoSelect(event, target) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = async () => {
+      const canvas = document.createElement("canvas");
+      const max = 220;
+      let w = img.width, h = img.height;
+      if (w > h) { if (w > max) { h *= max / w; w = max; } }
+      else { if (h > max) { w *= max / h; h = max; } }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      const b64 = canvas.toDataURL("image/jpeg", 0.72);
+      if (target === "new") {
+        newPhotoBase64 = b64;
+        document.getElementById("newPhotoPreview").innerHTML = `<img src="${b64}" style="width:100%;height:100%;object-fit:cover;">`;
+      } else {
+        await api("/api/member/photo", "POST", { member_id: target, photo_url: b64 });
+        toast("Rasm yangilandi 📷");
+        await loadData();
+        openProfile(target);
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function addMember() {
+  const name = document.getElementById("newMemberName").value.trim();
+  if (!name) return toast("Ism kiriting!");
+  try {
+    await api("/api/member/add", "POST", { room_code: state.room.code, name, photo_url: newPhotoBase64, tg_id: TG_ID });
+    document.getElementById("newMemberName").value = "";
+    newPhotoBase64 = "";
+    document.getElementById("newPhotoPreview").textContent = "📷";
+    toast("A'zo qo'shildi ✅");
+    loadData();
+  } catch (e) { toast(e.message); }
+}
+
+async function deleteMember(id) {
+  if (!confirm("A'zoni o'chirmoqchimisiz?")) return;
+  try {
+    await api(`/api/member/delete/${id}`, "POST", { room_code: state.room.code, tg_id: TG_ID });
+    closeProfile();
+    toast("O'chirildi");
+    loadData();
+  } catch (e) { toast(e.message); }
+}
+
+async function addGrocery() {
+  const inp = document.getElementById("newGrocInput");
+  if (!inp.value.trim()) return;
+  await api("/api/grocery/add", "POST", { room_code: state.room.code, title: inp.value.trim() });
+  inp.value = "";
+  loadData();
+}
+
+async function toggleGrocery(id) {
+  await api(`/api/grocery/toggle/${id}`, "POST");
+  loadData();
+}
+
+async function deleteGrocery(id) {
+  await api(`/api/grocery/${id}`, "DELETE");
+  loadData();
+}
+
+async function clearDoneGroceries() {
+  await api(`/api/grocery/clear_done/${state.room.code}`, "POST");
+  loadData();
+}
+
+async function addCleaning() {
+  const inp = document.getElementById("newCleanInput");
+  if (!inp.value.trim()) return;
+  try {
+    await api("/api/cleaning/add", "POST", { room_code: state.room.code, title: inp.value.trim(), tg_id: TG_ID });
+    inp.value = "";
+    loadData();
+  } catch (e) { toast(e.message); }
+}
+
+async function moveCleaningTask(id, dir) {
+  try {
+    await api("/api/cleaning/move", "POST", { room_code: state.room.code, task_id: id, direction: dir, tg_id: TG_ID });
+    loadData();
+  } catch (e) { toast(e.message); }
+}
+
+async function deleteCleaning(id) {
+  try {
+    await api(`/api/cleaning/delete/${id}`, "POST", { room_code: state.room.code, tg_id: TG_ID });
+    loadData();
+  } catch (e) { toast(e.message); }
+}
+
+async function transferBoss(viaAdmin) {
+  const selId = viaAdmin ? "adminBossSelect" : "bossSelect";
+  const newBossId = parseInt(document.getElementById(selId).value);
+  if (!newBossId) return;
+  try {
+    await api("/api/room/set_boss", "POST", {
+      room_code: state.room.code,
+      new_boss_tg_id: newBossId,
+      tg_id: TG_ID,
+      password: viaAdmin ? cachedAdminPass : ""
+    });
+    toast("Yangi Boss tayinlandi! 👑");
+    loadData();
+  } catch (e) { toast(e.message); }
+}
+
+async function sendComplaint() {
+  const txt = document.getElementById("complaintText").value.trim();
+  if (!txt) return toast("Xabar yozing!");
+  try {
+    const res = await api("/api/complaint", "POST", { room_code: state.room.code, text: txt });
+    document.getElementById("complaintText").value = "";
+    toast(`Anonim yuborildi (${res.sent} kishiga) 🕵️‍♂️`);
+  } catch (e) { toast(e.message); }
+}
+
+async function adminLogin() {
+  const pass = document.getElementById("adminPassInput").value.trim();
+  if (!pass) return;
+  try {
+    const data = await api("/api/admin/data", "POST", { room_code: state.room.code, password: pass });
+    cachedAdminPass = pass;
+    document.getElementById("adminLoginBox").classList.add("hidden");
+    document.getElementById("adminContentBox").classList.remove("hidden");
+    document.getElementById("adminStatsSummary").innerHTML = `✅ Jami bajarilgan ishlar: <b>${data.total_tasks} ta</b>`;
+    document.getElementById("adminUsersList").innerHTML = data.users.map(u => `
+      <div class="list-item" style="padding:8px 10px;">
+        <div class="list-title" style="font-size:13px;">${u.full_name} ${u.tg_id === data.boss_tg_id ? '👑' : ''}</div>
+        <div class="list-sub">@${u.username || 'yoq'}</div>
+      </div>
+    `).join("");
+    toast("Admin panel ochildi 🛡️");
+  } catch (e) { toast(e.message); }
+}
+
+async function adminResetPoints() {
+  if (!confirm("Barcha ballar va tarixni o'chirmoqchimisiz?")) return;
+  try {
+    await api("/api/admin/reset_points", "POST", { room_code: state.room.code, password: cachedAdminPass });
+    toast("Ballar 0 ga tushirildi!");
+    loadData();
+  } catch (e) { toast(e.message); }
+}
+
+// --- NAVIGATION ---
+function openTab(tab) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  document.getElementById(`tab-${tab}`).classList.add("active");
+  document.getElementById(`nav-${tab}`).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openSubList(sub) {
+  ["groc", "clean", "queues"].forEach(k => {
+    document.getElementById(`sub-${k}`).classList.toggle("hidden", k !== sub);
+    document.getElementById(`subbtn-${k}`).classList.toggle("active", k === sub);
+  });
+}
+
+function openSubRating(sub) {
+  ["podium", "stats"].forEach(k => {
+    document.getElementById(`sub-${k}`).classList.toggle("hidden", k !== sub);
+    document.getElementById(`subbtn-${k}`).classList.toggle("active", k === sub);
+  });
+}
+
+loadData();
 </script>
 </body>
 </html>
