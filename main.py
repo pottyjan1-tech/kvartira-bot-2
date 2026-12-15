@@ -200,6 +200,7 @@ async def sync_auto_rotations(conn, room):
     last_g = room["last_grocery_monday"]
     last_cl = room["last_cleaning_monday"]
 
+    room = dict(room)
     cooking_days = parse_days(room.get("cooking_days"), [0, 1, 2, 3, 4, 5])
     changed = False
 
@@ -263,12 +264,13 @@ async def build_room_data(conn, code: str, tg_id: int):
     if not room:
         return {"has_room": False}
 
-    room = await sync_auto_rotations(conn, room)
+    room = dict(await sync_auto_rotations(conn, room))
 
     today = datetime.now(UZ_TZ).date()
     current_monday = today - timedelta(days=today.weekday())
     days_until_monday = (7 - today.weekday()) % 7
 
+    room = dict(room)
     cooking_days = parse_days(room.get("cooking_days"), [0, 1, 2, 3, 4, 5])
     cleaning_days = parse_days(room.get("cleaning_days"), [1])
 
