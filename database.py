@@ -18,22 +18,33 @@ async def init_db():
                 cooking_offset INT DEFAULT 0,
                 grocery_offset INT DEFAULT 0,
                 cleaning_offset INT DEFAULT 0,
+                cooking_round INT DEFAULT 1,
+                grocery_round INT DEFAULT 1,
+                cleaning_round INT DEFAULT 1,
                 cooking_days TEXT DEFAULT '0,1,2,3,4,5',
                 cleaning_days TEXT DEFAULT '1',
                 last_cooking_date DATE,
                 last_grocery_monday DATE,
                 last_cleaning_monday DATE,
+                last_cleaning_date DATE,
                 created_at TIMESTAMP DEFAULT NOW()
             );
         """)
-        # Eski bazalar uchun yangi ustunlarni xavfsiz qo'shish
+        # Eski bazalar uchun yangi ustunlarni xavfsiz qo'shish (ma'lumotlar o'chmaydi!)
         await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS last_cooking_date DATE;")
         await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS last_grocery_monday DATE;")
         await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS last_cleaning_monday DATE;")
+        await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS last_cleaning_date DATE;")
         await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS boss_tg_id BIGINT;")
         await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS cooking_days TEXT DEFAULT '0,1,2,3,4,5';")
         await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS cleaning_days TEXT DEFAULT '1';")
+        await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS cooking_round INT DEFAULT 1;")
+        await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS grocery_round INT DEFAULT 1;")
+        await conn.execute("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS cleaning_round INT DEFAULT 1;")
         await conn.execute("UPDATE rooms SET boss_tg_id = admin_tg_id WHERE boss_tg_id IS NULL;")
+        await conn.execute("UPDATE rooms SET cooking_round = 1 WHERE cooking_round IS NULL;")
+        await conn.execute("UPDATE rooms SET grocery_round = 1 WHERE grocery_round IS NULL;")
+        await conn.execute("UPDATE rooms SET cleaning_round = 1 WHERE cleaning_round IS NULL;")
 
         await conn.execute("""
             CREATE TABLE IF NOT EXISTS users (
@@ -89,9 +100,11 @@ async def init_db():
                 category TEXT NOT NULL,
                 task_title TEXT NOT NULL,
                 points INT DEFAULT 10,
+                cycle_key TEXT DEFAULT '',
                 created_at TIMESTAMP DEFAULT NOW()
             );
         """)
+        await conn.execute("ALTER TABLE task_logs ADD COLUMN IF NOT EXISTS cycle_key TEXT DEFAULT '';")
 
 async def get_pool():
     return pool
